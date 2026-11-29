@@ -1,0 +1,3051 @@
+/**
+ * ProjectsFile Restaurant Ordering front end.
+ *
+ * Written to sit inside somebody else's theme without fighting it: no resets
+ * beyond what each component needs, no global element selectors, everything
+ * namespaced. Type inherits the theme's font so the menu reads as part of
+ * the site rather than a widget bolted onto it.
+ *
+ * The accent colour comes from the plugin settings as `--projectsfile-accent`
+ * (and `--projectsfile-on-accent` for text on it), printed inline in the head.
+ * A theme can override any `--sv-*` token on `.projectsfile-scope` or `:root`.
+ *
+ * @package ProjectsFile
+ */
+
+/* -------------------------------------------------------------------------
+ * Tokens
+ * ---------------------------------------------------------------------- */
+
+:root {
+	--sv-accent: var( --projectsfile-accent, #e5484d );
+	--sv-on-accent: var( --projectsfile-on-accent, #fff );
+	--sv-accent-soft: color-mix( in srgb, var( --sv-accent ) 10%, #fff );
+	--sv-accent-line: color-mix( in srgb, var( --sv-accent ) 45%, #fff );
+
+	--sv-ink: #1c1917;
+	--sv-ink-2: #44403c;
+	--sv-muted: #6b6560;
+	--sv-line: #e7e5e4;
+	--sv-line-strong: #d6d3d1;
+	--sv-surface: #fff;
+	--sv-surface-2: #f8f7f6;
+	--sv-page: var( --wp--preset--color--base, #fff );
+
+	--sv-success: #15803d;
+	--sv-success-soft: #f0fdf4;
+	--sv-warning: #92400e;
+	--sv-warning-soft: #fffbeb;
+	--sv-warning-line: #fde68a;
+	--sv-danger: #b91c1c;
+	--sv-danger-soft: #fef2f2;
+	--sv-danger-line: #fecaca;
+
+	--sv-radius: 16px;
+	--sv-radius-sm: 10px;
+	--sv-shadow: 0 1px 2px rgba( 28, 25, 23, 0.05 ), 0 8px 24px -12px rgba( 28, 25, 23, 0.07 );
+	--sv-shadow-lg: 0 24px 48px -12px rgba( 28, 25, 23, 0.07 );
+	--sv-sticky-top: 0px;
+	--sv-ease: cubic-bezier( 0.2, 0.8, 0.2, 1 );
+}
+
+.admin-bar {
+	--sv-sticky-top: 32px;
+}
+
+@media ( max-width: 782px ) {
+	.admin-bar {
+		--sv-sticky-top: 46px;
+	}
+}
+
+@media ( max-width: 600px ) {
+	/* The admin bar scrolls away on small screens. */
+	.admin-bar {
+		--sv-sticky-top: 0px;
+	}
+}
+
+html.projectsfile-locked,
+html.projectsfile-locked body {
+	overflow: hidden;
+}
+
+.projectsfile-sr-only {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect( 0, 0, 0, 0 );
+	white-space: nowrap;
+	border: 0;
+}
+
+.projectsfile-menu [hidden],
+.projectsfile-checkout [hidden],
+.projectsfile-cart [hidden],
+.projectsfile-cart-toggle [hidden],
+.projectsfile-sheet [hidden],
+.projectsfile-single [hidden] {
+	display: none !important;
+}
+
+.projectsfile-menu,
+.projectsfile-checkout,
+.projectsfile-single,
+.projectsfile-track,
+.projectsfile-track-form,
+.projectsfile-cart,
+.projectsfile-sheet {
+	color: var( --sv-ink );
+	-webkit-font-smoothing: antialiased;
+}
+
+.projectsfile-menu *,
+.projectsfile-checkout *,
+.projectsfile-single *,
+.projectsfile-track *,
+.projectsfile-cart *,
+.projectsfile-sheet *,
+.projectsfile-cart-toggle * {
+	box-sizing: border-box;
+}
+
+.projectsfile-muted {
+	color: var( --sv-muted );
+}
+
+.projectsfile-text-error {
+	color: var( --sv-danger ) !important;
+}
+
+/* -------------------------------------------------------------------------
+ * Buttons
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	min-height: 44px;
+	padding: 0 18px;
+	border: 1px solid var( --sv-line-strong );
+	border-radius: var( --sv-radius-sm );
+	background: var( --sv-surface );
+	color: var( --sv-ink );
+	font: inherit;
+	font-size: 0.9375rem;
+	font-weight: 600;
+	line-height: 1.2;
+	text-decoration: none;
+	cursor: pointer;
+	transition: transform 0.1s ease-out;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.projectsfile-button:hover {
+	background: var( --sv-surface-2 );
+	color: var( --sv-ink );
+	text-decoration: none;
+}
+
+.projectsfile-button:active {
+	transform: translateY( 1px );
+}
+
+.projectsfile-button--primary,
+.projectsfile-button--primary:hover,
+.projectsfile-button--primary:visited {
+	background: var( --sv-accent );
+	border-color: var( --sv-accent );
+	color: var( --sv-on-accent );
+}
+
+.projectsfile-button--primary:hover {
+	filter: brightness( 0.94 );
+}
+
+.projectsfile-button--ghost {
+	background: transparent;
+}
+
+.projectsfile-button--block {
+	display: flex;
+	width: 100%;
+	justify-content: space-between;
+	padding: 0 20px;
+}
+
+.projectsfile-button--block > :only-child {
+	margin: 0 auto;
+}
+
+.projectsfile-button--lg {
+	min-height: 52px;
+	font-size: 1rem;
+	border-radius: 12px;
+}
+
+.projectsfile-button[disabled],
+.projectsfile-button[aria-disabled="true"] {
+	opacity: 0.5;
+	cursor: not-allowed;
+	filter: none;
+	transform: none;
+}
+
+.projectsfile-button.is-busy,
+.projectsfile-add.is-busy {
+	cursor: progress;
+	opacity: 0.85;
+}
+
+.projectsfile-button.is-busy::after,
+.projectsfile-add.is-busy::after {
+	content: "";
+	width: 16px;
+	height: 16px;
+	border: 2px solid currentColor;
+	border-right-color: transparent;
+	border-radius: 50%;
+	animation: projectsfile-spin 0.7s linear infinite;
+	flex: 0 0 auto;
+}
+
+.projectsfile-button:focus-visible,
+.projectsfile-add:focus-visible,
+.projectsfile-icon-button:focus-visible,
+.projectsfile-menu__navlink:focus-visible,
+.projectsfile-cart-toggle:focus-visible,
+.projectsfile-qty button:focus-visible,
+.projectsfile-sheet__close:focus-visible,
+.projectsfile-item__link:focus-visible {
+	outline: 3px solid var( --sv-accent-line );
+	outline-offset: 2px;
+}
+
+.projectsfile-icon-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: var( --sv-surface-2 );
+	color: var( --sv-ink );
+	cursor: pointer;
+}
+
+.projectsfile-icon-button:hover {
+	background: var( --sv-line );
+}
+
+@keyframes projectsfile-spin {
+	to {
+		transform: rotate( 360deg );
+	}
+}
+
+/* -------------------------------------------------------------------------
+ * Notices, empty and loading states
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-notice {
+	margin: 12px 0;
+	padding: 12px 14px;
+	border: 1px solid var( --sv-line );
+	border-radius: var( --sv-radius-sm );
+	background: var( --sv-surface-2 );
+	font-size: 0.9rem;
+	line-height: 1.5;
+}
+
+.projectsfile-notice p {
+	margin: 0 0 10px;
+}
+
+.projectsfile-notice--warning {
+	background: var( --sv-warning-soft );
+	border-color: var( --sv-warning-line );
+	color: var( --sv-warning );
+}
+
+.projectsfile-notice--error {
+	background: var( --sv-danger-soft );
+	border-color: var( --sv-danger-line );
+	color: var( --sv-danger );
+}
+
+.projectsfile-notice a {
+	color: inherit;
+	font-weight: 600;
+}
+
+.projectsfile-empty {
+	padding: 48px 24px;
+	border: 1px dashed var( --sv-line-strong );
+	border-radius: var( --sv-radius );
+	background: var( --sv-surface );
+	text-align: center;
+	color: var( --sv-muted );
+}
+
+.projectsfile-empty p {
+	margin: 0 0 8px;
+}
+
+.projectsfile-empty__title {
+	color: var( --sv-ink );
+	font-size: 1.125rem;
+	font-weight: 600;
+}
+
+.projectsfile-empty .projectsfile-button {
+	margin-top: 12px;
+}
+
+.projectsfile-loading {
+	color: var( --sv-muted );
+	font-size: 0.9375rem;
+}
+
+.projectsfile-loading::before {
+	content: "";
+	display: inline-block;
+	width: 14px;
+	height: 14px;
+	margin-right: 8px;
+	vertical-align: -2px;
+	border: 2px solid currentColor;
+	border-right-color: transparent;
+	border-radius: 50%;
+	animation: projectsfile-spin 0.7s linear infinite;
+}
+
+.projectsfile-skeleton {
+	display: grid;
+	grid-template-columns: repeat( auto-fill, minmax( min( 100%, 240px ), 1fr ) );
+	gap: 16px;
+}
+
+.projectsfile-skeleton__card {
+	display: grid;
+	gap: 10px;
+	padding-bottom: 16px;
+	border: 1px solid var( --sv-line );
+	border-radius: var( --sv-radius );
+	overflow: hidden;
+}
+
+.projectsfile-skeleton__card span {
+	display: block;
+	height: 14px;
+	margin: 0 16px;
+	border-radius: 6px;
+	background: linear-gradient( 90deg, var( --sv-surface-2 ) 25%, var( --sv-line ) 50%, var( --sv-surface-2 ) 75% );
+	background-size: 200% 100%;
+	animation: projectsfile-shimmer 1.4s ease-in-out infinite;
+}
+
+.projectsfile-skeleton__card span:first-child {
+	height: auto;
+	aspect-ratio: 4 / 3;
+	margin: 0 0 6px;
+	border-radius: 0;
+}
+
+.projectsfile-skeleton__card span:last-child {
+	width: 40%;
+}
+
+@keyframes projectsfile-shimmer {
+	from {
+		background-position: 200% 0;
+	}
+
+	to {
+		background-position: -200% 0;
+	}
+}
+
+/* -------------------------------------------------------------------------
+ * Category navigation
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-menu {
+	position: relative;
+}
+
+.projectsfile-menu__nav {
+	position: sticky;
+	top: var( --sv-sticky-top );
+	z-index: 30;
+	margin: 0 0 24px;
+	padding: 10px 0;
+	background: var( --sv-page );
+	border-bottom: 1px solid var( --sv-line );
+}
+
+.projectsfile-menu__navtrack {
+	display: flex;
+	gap: 8px;
+	overflow-x: auto;
+	scrollbar-width: none;
+	-webkit-overflow-scrolling: touch;
+	scroll-padding: 0 16px;
+}
+
+.projectsfile-menu__navtrack::-webkit-scrollbar {
+	display: none;
+}
+
+.projectsfile-menu__navlink {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0 16px;
+	border: 1px solid var( --sv-line );
+	border-radius: 999px;
+	background: var( --sv-surface );
+	color: var( --sv-ink-2 );
+	font-size: 0.9rem;
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+	}
+
+.projectsfile-menu__navlink:hover {
+	border-color: var( --sv-line-strong );
+	color: var( --sv-ink );
+	text-decoration: none;
+}
+
+.projectsfile-menu__navlink.is-active {
+	background: var( --sv-ink );
+	border-color: var( --sv-ink );
+	color: #fff;
+}
+
+/* -------------------------------------------------------------------------
+ * Sections and dish cards
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-section {
+	margin: 0 0 40px;
+	scroll-margin-top: calc( var( --sv-sticky-top ) + 76px );
+}
+
+.projectsfile-section__head {
+	margin: 0 0 16px;
+}
+
+.projectsfile-section__title {
+	margin: 0;
+	font-size: clamp( 1.3rem, 1.1rem + 0.8vw, 1.6rem );
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: -0.01em;
+	color: var( --sv-ink );
+}
+
+.projectsfile-section__description {
+	margin: 6px 0 0;
+	color: var( --sv-muted );
+	font-size: 0.9375rem;
+	line-height: 1.5;
+}
+
+.projectsfile-items {
+	display: grid;
+	grid-template-columns: repeat( auto-fill, minmax( min( 100%, 240px ), 1fr ) );
+	gap: 16px;
+}
+
+@media ( min-width: 960px ) {
+	.projectsfile-menu[style*="--projectsfile-columns"] .projectsfile-items {
+		grid-template-columns: repeat( var( --projectsfile-columns ), minmax( 0, 1fr ) );
+	}
+}
+
+.projectsfile-item {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	border: 1px solid var( --sv-line );
+	border-radius: var( --sv-radius );
+	background: var( --sv-surface );
+	overflow: hidden;
+}
+
+@media ( hover: hover ) {
+	.projectsfile-item:hover {
+		border-color: var( --sv-line-strong );
+		box-shadow: var( --sv-shadow );
+	}
+
+	.projectsfile-item:hover .projectsfile-item__media img {
+		transform: scale( 1.03 );
+	}
+}
+
+.projectsfile-item__media {
+	position: relative;
+	aspect-ratio: 4 / 3;
+	background: var( --sv-surface-2 );
+	overflow: hidden;
+}
+
+.projectsfile-item__media img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	object-fit: cover;
+	transition: transform 0.3s ease-out;
+}
+
+.projectsfile-item__media--placeholder {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: var( --sv-accent-soft );
+	color: var( --sv-accent );
+}
+
+.projectsfile-item__media--placeholder svg {
+	width: 40px;
+	height: 40px;
+	opacity: 0.55;
+}
+
+.projectsfile-badge {
+	position: absolute;
+	top: 10px;
+	left: 10px;
+	padding: 4px 10px;
+	border-radius: 999px;
+	background: var( --sv-accent );
+	color: var( --sv-on-accent );
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+}
+
+.projectsfile-item__body {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 6px;
+	padding: 14px 16px 16px;
+}
+
+.projectsfile-item__name {
+	margin: 0;
+	font-size: 1.0625rem;
+	font-weight: 600;
+	line-height: 1.3;
+	color: var( --sv-ink );
+}
+
+.projectsfile-item__link {
+	color: inherit;
+	text-decoration: none;
+}
+
+/* The whole card opens the dish page; the add button sits above it. */
+.projectsfile-item__link::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+}
+
+.projectsfile-item__link:hover {
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.projectsfile-item__description {
+	display: -webkit-box;
+	margin: 0;
+	overflow: hidden;
+	color: var( --sv-muted );
+	font-size: 0.875rem;
+	line-height: 1.5;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+}
+
+.projectsfile-item__tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.projectsfile-tag {
+	display: inline-flex;
+	align-items: center;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: var( --sv-success-soft );
+	color: var( --sv-success );
+	font-size: 0.75rem;
+	font-weight: 600;
+}
+
+.projectsfile-item__footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: auto;
+	padding-top: 8px;
+}
+
+.projectsfile-item__price {
+	display: inline-flex;
+	align-items: baseline;
+	flex-wrap: wrap;
+	gap: 8px;
+	font-variant-numeric: tabular-nums;
+}
+
+.projectsfile-item__now {
+	font-size: 1.0625rem;
+	font-weight: 600;
+	color: var( --sv-ink );
+}
+
+.projectsfile-item__was {
+	color: var( --sv-muted );
+	font-size: 0.875rem;
+	text-decoration: line-through;
+}
+
+.projectsfile-add {
+	position: relative;
+	z-index: 2;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-width: 44px;
+	height: 44px;
+	padding: 0 16px 0 12px;
+	border: 0;
+	border-radius: 999px;
+	background: var( --sv-accent );
+	color: var( --sv-on-accent );
+	font: inherit;
+	font-size: 0.875rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: transform 0.1s ease-out;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.projectsfile-add:hover {
+	filter: brightness( 0.94 );
+}
+
+.projectsfile-add:active {
+	transform: scale( 0.96 );
+}
+
+.projectsfile-add.is-busy svg,
+.projectsfile-add.is-busy .projectsfile-add__label {
+	display: none;
+}
+
+.projectsfile-add.is-added {
+	background: var( --sv-success );
+	color: #fff;
+}
+
+.projectsfile-item__soldout {
+	position: relative;
+	z-index: 2;
+	padding: 6px 12px;
+	border-radius: 999px;
+	background: var( --sv-surface-2 );
+	color: var( --sv-muted );
+	font-size: 0.8125rem;
+	font-weight: 600;
+}
+
+.projectsfile-item--unavailable .projectsfile-item__media img {
+	filter: grayscale( 1 );
+	opacity: 0.55;
+}
+
+.projectsfile-item--unavailable .projectsfile-item__now {
+	color: var( --sv-muted );
+}
+
+/*
+ * Phones: a list, text on the left and the photo on the right, the way
+ * delivery apps have taught everyone to scan a menu with one thumb.
+ */
+@media ( max-width: 640px ) {
+	.projectsfile-items {
+		grid-template-columns: minmax( 0, 1fr );
+		gap: 0;
+		border-top: 1px solid var( --sv-line );
+	}
+
+	.projectsfile-item {
+		flex-direction: row-reverse;
+		align-items: stretch;
+		gap: 14px;
+		padding: 16px 0;
+		border: 0;
+		border-bottom: 1px solid var( --sv-line );
+		border-radius: 0;
+		background: transparent;
+	}
+
+	.projectsfile-item:hover {
+		box-shadow: none;
+	}
+
+	.projectsfile-item__media--placeholder {
+		display: none;
+	}
+
+	.projectsfile-item__media {
+		flex: 0 0 104px;
+		width: 104px;
+		height: 104px;
+		aspect-ratio: auto;
+		border-radius: 12px;
+		align-self: flex-start;
+	}
+
+	.projectsfile-badge {
+		top: 6px;
+		left: 6px;
+		padding: 2px 8px;
+		font-size: 0.75rem;
+	}
+
+	.projectsfile-item__body {
+		padding: 0;
+		gap: 4px;
+	}
+
+	.projectsfile-item__name {
+		font-size: 1rem;
+	}
+
+	/* Price sits under the name, not pinned to the bottom of the photo. */
+	.projectsfile-item__footer {
+		margin-top: 0;
+		padding-top: 4px;
+	}
+
+	.projectsfile-item:not( .projectsfile-item--no-media ) .projectsfile-add {
+		position: absolute;
+		right: 6px;
+		top: 66px;
+		height: 44px;
+		min-width: 44px;
+		padding: 0;
+		box-shadow: 0 0 0 2px var( --sv-surface );
+	}
+
+	.projectsfile-item:not( .projectsfile-item--no-media ) .projectsfile-add__label {
+		display: none;
+	}
+}
+
+.projectsfile-items--list {
+	grid-template-columns: minmax( 0, 1fr );
+}
+
+/* -------------------------------------------------------------------------
+ * Floating basket button
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-cart-toggle {
+	position: fixed;
+	right: max( 24px, env( safe-area-inset-right ) );
+	bottom: max( 24px, env( safe-area-inset-bottom ) );
+	z-index: 99990;
+	display: none;
+	align-items: center;
+	gap: 12px;
+	min-height: 56px;
+	padding: 0 22px 0 14px;
+	border: 0;
+	border-radius: 999px;
+	background: var( --sv-ink );
+	color: #fff;
+	font: inherit;
+	font-size: 0.9375rem;
+	font-weight: 600;
+	box-shadow: var( --sv-shadow-lg );
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.projectsfile-has-items .projectsfile-cart-toggle {
+	display: inline-flex;
+	animation: projectsfile-rise 0.3s ease-out;
+}
+
+.projectsfile-cart-open .projectsfile-cart-toggle {
+	visibility: hidden;
+}
+
+.projectsfile-cart-toggle__icon {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	border-radius: 50%;
+	background: rgba( 255, 255, 255, 0.12 );
+}
+
+.projectsfile-cart-toggle__count {
+	position: absolute;
+	top: -4px;
+	right: -6px;
+	min-width: 20px;
+	height: 20px;
+	padding: 0 5px;
+	border-radius: 999px;
+	background: var( --sv-accent );
+	color: var( --sv-on-accent );
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: 20px;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+}
+
+.projectsfile-cart-toggle__total {
+	font-variant-numeric: tabular-nums;
+	opacity: 0.9;
+}
+
+.projectsfile-cart-toggle.is-bumped {
+	animation: projectsfile-bump 0.3s ease-out;
+}
+
+@media ( max-width: 640px ) {
+	.projectsfile-cart-toggle {
+		left: max( 12px, env( safe-area-inset-left ) );
+		right: max( 12px, env( safe-area-inset-right ) );
+		bottom: max( 12px, env( safe-area-inset-bottom ) );
+		justify-content: space-between;
+		border-radius: 14px;
+	}
+
+	.projectsfile-cart-toggle__label {
+		margin-right: auto;
+	}
+
+	/* Keep the last dish clear of the bar. */
+	.projectsfile-has-items .projectsfile-menu {
+		padding-bottom: 80px;
+	}
+}
+
+@keyframes projectsfile-rise {
+	from {
+		transform: translateY( 16px );
+		opacity: 0;
+	}
+}
+
+@keyframes projectsfile-bump {
+	40% {
+		transform: scale( 1.05 );
+	}
+}
+
+/* -------------------------------------------------------------------------
+ * Basket drawer
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-cart-backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: 99995;
+	background: rgba( 12, 10, 9, 0.45 );
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.2s ease-out;
+}
+
+.projectsfile-cart-open .projectsfile-cart-backdrop {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+.projectsfile-cart--drawer {
+	position: fixed;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 99996;
+	display: flex;
+	flex-direction: column;
+	width: min( 420px, 100% );
+	border-left: 1px solid var( --sv-line );
+	background: var( --sv-surface );
+	box-shadow: var( --sv-shadow-lg );
+	transform: translateX( 100% );
+	visibility: hidden;
+	transition: transform 0.2s ease-in, visibility 0s linear 0.2s;
+}
+
+.projectsfile-cart-open .projectsfile-cart--drawer {
+	transform: none;
+	visibility: visible;
+	transition: transform 0.3s ease-out, visibility 0s;
+}
+
+.projectsfile-cart__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 18px 20px;
+	padding-top: max( 18px, env( safe-area-inset-top ) );
+	border-bottom: 1px solid var( --sv-line );
+}
+
+.projectsfile-cart__head h2 {
+	margin: 0;
+	font-size: 1.25rem;
+	font-weight: 600;
+	line-height: 1.2;
+	color: var( --sv-ink );
+}
+
+.projectsfile-cart__count {
+	margin: 2px 0 0;
+	color: var( --sv-muted );
+	font-size: 0.875rem;
+}
+
+.projectsfile-cart__body {
+	flex: 1 1 auto;
+	overflow-y: auto;
+	padding: 8px 20px 16px;
+	overscroll-behavior: contain;
+}
+
+.projectsfile-cart__foot {
+	padding: 16px 20px;
+	padding-bottom: max( 16px, env( safe-area-inset-bottom ) );
+	border-top: 1px solid var( --sv-line );
+	background: var( --sv-surface );
+}
+
+.projectsfile-cart__foot:empty {
+	display: none;
+}
+
+.projectsfile-cart__foot .projectsfile-notice {
+	margin: 0;
+}
+
+.projectsfile-cart__empty {
+	padding: 40px 12px;
+	text-align: center;
+	color: var( --sv-muted );
+}
+
+.projectsfile-cart__empty p {
+	margin: 0 0 4px;
+}
+
+.projectsfile-cart__empty strong {
+	color: var( --sv-ink );
+}
+
+.projectsfile-cart__empty-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 56px;
+	height: 56px;
+	margin-bottom: 12px;
+	border-radius: 50%;
+	background: var( --sv-surface-2 );
+	color: var( --sv-muted );
+}
+
+.projectsfile-cart__lines {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.projectsfile-cart__line {
+	display: grid;
+	grid-template-columns: auto minmax( 0, 1fr ) auto;
+	align-items: start;
+	gap: 12px;
+	padding: 14px 0;
+	border-bottom: 1px solid var( --sv-line );
+}
+
+.projectsfile-cart__line > .projectsfile-cart__info:first-child {
+	grid-column: 1 / 3;
+}
+
+.projectsfile-cart__line.is-unavailable {
+	opacity: 0.7;
+}
+
+.projectsfile-cart__thumb {
+	display: block;
+	width: 52px;
+	height: 52px;
+	max-width: none;
+	border-radius: 10px;
+	object-fit: cover;
+	background: var( --sv-surface-2 );
+}
+
+.projectsfile-cart__info {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.projectsfile-cart__name {
+	font-size: 0.9375rem;
+	font-weight: 600;
+	line-height: 1.35;
+	color: var( --sv-ink );
+}
+
+.projectsfile-cart__mods,
+.projectsfile-cart__notes {
+	color: var( --sv-muted );
+	font-size: 0.8125rem;
+	line-height: 1.45;
+}
+
+.projectsfile-cart__notes {
+	font-style: italic;
+}
+
+.projectsfile-cart__info .projectsfile-qty {
+	margin-top: 8px;
+	align-self: flex-start;
+}
+
+.projectsfile-cart__price {
+	font-size: 0.9375rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.projectsfile-cart__totals {
+	padding: 12px 0 4px;
+}
+
+.projectsfile-cart__row {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 4px 0;
+	color: var( --sv-ink-2 );
+	font-size: 0.9375rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.projectsfile-cart__row--discount {
+	color: var( --sv-success );
+}
+
+.projectsfile-cart__row--total {
+	margin-top: 6px;
+	padding-top: 10px;
+	border-top: 1px solid var( --sv-line );
+	color: var( --sv-ink );
+	font-size: 1.0625rem;
+	font-weight: 600;
+}
+
+/* Legacy class kept for themes that override the template. */
+.projectsfile-cart__warning {
+	margin: 12px 0 0;
+	padding: 10px 12px;
+	border-radius: var( --sv-radius-sm );
+	background: var( --sv-warning-soft );
+	color: var( --sv-warning );
+	font-size: 0.875rem;
+}
+
+/* -------------------------------------------------------------------------
+ * Quantity stepper
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-qty {
+	display: inline-flex;
+	align-items: center;
+	border: 1px solid var( --sv-line-strong );
+	border-radius: 999px;
+	background: var( --sv-surface );
+}
+
+.projectsfile-qty button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: var( --sv-ink );
+	cursor: pointer;
+}
+
+.projectsfile-qty button:hover {
+	background: var( --sv-surface-2 );
+}
+
+.projectsfile-qty button[disabled] {
+	opacity: 0.4;
+	cursor: progress;
+}
+
+.projectsfile-qty output {
+	min-width: 24px;
+	font-weight: 600;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+}
+
+.projectsfile-qty--sm button {
+	width: 44px;
+	height: 40px;
+}
+
+.projectsfile-qty--sm output {
+	min-width: 20px;
+	font-size: 0.875rem;
+}
+
+/* -------------------------------------------------------------------------
+ * Options sheet
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-sheet {
+	position: fixed;
+	inset: 0;
+	z-index: 100000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 24px;
+}
+
+.projectsfile-sheet__backdrop {
+	position: absolute;
+	inset: 0;
+	background: rgba( 12, 10, 9, 0.5 );
+	opacity: 0;
+	transition: opacity 0.2s ease;
+}
+
+.projectsfile-sheet.is-open .projectsfile-sheet__backdrop {
+	opacity: 1;
+}
+
+.projectsfile-sheet__panel {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: min( 540px, 100% );
+	max-height: min( 88vh, 860px );
+	border: 1px solid var( --sv-line );
+	border-radius: 20px;
+	background: var( --sv-surface );
+	box-shadow: var( --sv-shadow-lg );
+	overflow: hidden;
+	opacity: 0;
+	transform: translateY( 12px ) scale( 0.98 );
+	transition: opacity 0.2s ease-out, transform 0.3s ease-out;
+}
+
+.projectsfile-sheet.is-open .projectsfile-sheet__panel {
+	opacity: 1;
+	transform: none;
+}
+
+.projectsfile-sheet__close {
+	position: absolute;
+	top: 12px;
+	right: 12px;
+	z-index: 3;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	border: 1px solid var( --sv-line );
+	background: var( --sv-surface );
+	color: var( --sv-ink );
+	cursor: pointer;
+}
+
+.projectsfile-sheet__body {
+	flex: 1 1 auto;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding-bottom: 8px;
+}
+
+.projectsfile-sheet__media {
+	aspect-ratio: 2 / 1;
+	background: var( --sv-surface-2 );
+}
+
+.projectsfile-sheet__media img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	object-fit: cover;
+}
+
+.projectsfile-sheet__head {
+	padding: 20px 20px 8px;
+}
+
+.projectsfile-sheet__panel--no-media .projectsfile-sheet__head {
+	padding-top: 24px;
+	padding-right: 64px;
+}
+
+.projectsfile-sheet__head h2 {
+	margin: 0;
+	font-size: 1.375rem;
+	font-weight: 600;
+	line-height: 1.25;
+	color: var( --sv-ink );
+}
+
+.projectsfile-sheet__price {
+	margin: 4px 0 0;
+	font-size: 1rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: var( --sv-ink-2 );
+}
+
+.projectsfile-sheet__description {
+	margin: 10px 0 0;
+	color: var( --sv-muted );
+	font-size: 0.9375rem;
+	line-height: 1.55;
+}
+
+.projectsfile-group {
+	min-width: 0;
+	margin: 0;
+	padding: 16px 20px 4px;
+	border: 0;
+	border-top: 8px solid var( --sv-surface-2 );
+}
+
+.projectsfile-group__title {
+	display: flex;
+	float: left;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	width: 100%;
+	margin: 0 0 6px;
+	padding: 0;
+	font-size: 1rem;
+	font-weight: 600;
+	color: var( --sv-ink );
+}
+
+.projectsfile-group__title + * {
+	clear: both;
+}
+
+.projectsfile-group__rule {
+	flex: 0 0 auto;
+	padding: 3px 10px;
+	border-radius: 999px;
+	background: var( --sv-surface-2 );
+	color: var( --sv-muted );
+	font-size: 0.75rem;
+	font-weight: 600;
+}
+
+.projectsfile-group__rule.is-required {
+	background: var( --sv-accent-soft );
+	color: var( --sv-ink );
+}
+
+.projectsfile-group__description {
+	margin: 0 0 4px;
+	color: var( --sv-muted );
+	font-size: 0.875rem;
+}
+
+.projectsfile-group__error {
+	margin: 0 0 6px;
+	color: var( --sv-danger );
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+.projectsfile-group--error .projectsfile-group__rule {
+	background: var( --sv-danger-soft );
+	color: var( --sv-danger );
+}
+
+.projectsfile-group__options {
+	clear: both;
+}
+
+.projectsfile-option {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 52px;
+	padding: 10px 0;
+	border-bottom: 1px solid var( --sv-line );
+	cursor: pointer;
+}
+
+.projectsfile-option:last-child {
+	border-bottom: 0;
+}
+
+.projectsfile-option input {
+	position: absolute;
+	opacity: 0;
+	width: 1px;
+	height: 1px;
+	pointer-events: none;
+}
+
+.projectsfile-option__mark {
+	flex: 0 0 auto;
+	width: 22px;
+	height: 22px;
+	border: 2px solid var( --sv-line-strong );
+	background: var( --sv-surface );
+	}
+
+.projectsfile-option__mark--radio {
+	border-radius: 50%;
+}
+
+.projectsfile-option__mark--checkbox {
+	border-radius: 6px;
+}
+
+.projectsfile-option input:checked + .projectsfile-option__mark--radio {
+	border-color: var( --sv-accent );
+	box-shadow: inset 0 0 0 4px var( --sv-surface );
+	background: var( --sv-accent );
+}
+
+.projectsfile-option input:checked + .projectsfile-option__mark--checkbox {
+	border-color: var( --sv-accent );
+	background: var( --sv-accent ) url( "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" ) center / 16px no-repeat;
+}
+
+.projectsfile-option input:focus-visible + .projectsfile-option__mark {
+	box-shadow: 0 0 0 3px var( --sv-accent-line );
+}
+
+.projectsfile-option input:checked:focus-visible + .projectsfile-option__mark--radio {
+	box-shadow: inset 0 0 0 4px var( --sv-surface ), 0 0 0 3px var( --sv-accent-line );
+}
+
+.projectsfile-option__name {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-width: 0;
+	font-size: 0.9375rem;
+	line-height: 1.4;
+	color: var( --sv-ink );
+}
+
+.projectsfile-option__name small {
+	color: var( --sv-muted );
+	font-size: 0.8125rem;
+}
+
+.projectsfile-option__price {
+	flex: 0 0 auto;
+	color: var( --sv-muted );
+	font-size: 0.875rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.projectsfile-option--disabled {
+	cursor: not-allowed;
+	opacity: 0.5;
+}
+
+.projectsfile-sheet__notes {
+	display: block;
+	margin: 0;
+	padding: 16px 20px 12px;
+	border-top: 8px solid var( --sv-surface-2 );
+}
+
+.projectsfile-sheet__notes > span {
+	display: block;
+	margin-bottom: 8px;
+	font-size: 1rem;
+	font-weight: 600;
+}
+
+.projectsfile-sheet__notes small {
+	color: var( --sv-muted );
+	font-size: 0.8125rem;
+	font-weight: 500;
+}
+
+.projectsfile-sheet__foot {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 14px 20px;
+	padding-bottom: max( 14px, env( safe-area-inset-bottom ) );
+	border-top: 1px solid var( --sv-line );
+	background: var( --sv-surface );
+}
+
+.projectsfile-sheet__add {
+	flex: 1 1 auto;
+	justify-content: space-between;
+	min-height: 48px;
+	border-radius: 12px;
+}
+
+.projectsfile-sheet__add > span:only-of-type {
+	margin: 0 auto;
+}
+
+.projectsfile-sheet__total {
+	font-variant-numeric: tabular-nums;
+}
+
+.projectsfile-sheet__total:empty {
+	display: none;
+}
+
+@media ( max-width: 640px ) {
+	.projectsfile-sheet {
+		align-items: flex-end;
+		padding: 0;
+	}
+
+	.projectsfile-sheet__panel {
+		width: 100%;
+		max-height: 92vh;
+		border-radius: 20px 20px 0 0;
+		transform: translateY( 40px );
+	}
+}
+
+/* -------------------------------------------------------------------------
+ * Form fields (checkout, bookings, tracking)
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-fields {
+	display: grid;
+	grid-template-columns: minmax( 0, 1fr );
+	gap: 14px;
+	clear: both;
+}
+
+@container ( min-width: 460px ) {
+	.projectsfile-fields {
+		grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	}
+
+	.projectsfile-field--full {
+		grid-column: 1 / -1;
+	}
+}
+
+.projectsfile-field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.projectsfile-field label,
+.projectsfile-label,
+.projectsfile-track-form label,
+.projectsfile-location-finder label {
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: var( --sv-ink );
+}
+
+.projectsfile-field label small,
+.projectsfile-label small {
+	color: var( --sv-muted );
+	font-weight: 500;
+}
+
+.projectsfile-field__hint {
+	color: var( --sv-muted );
+	font-size: 0.8125rem;
+	line-height: 1.45;
+}
+
+.projectsfile-checkout input[type="text"],
+.projectsfile-checkout input[type="email"],
+.projectsfile-checkout input[type="tel"],
+.projectsfile-checkout input[type="date"],
+.projectsfile-checkout select,
+.projectsfile-checkout textarea,
+.projectsfile-track-form input[type="text"],
+.projectsfile-sheet textarea {
+	display: block;
+	width: 100%;
+	min-height: 46px;
+	margin: 0;
+	padding: 10px 12px;
+	border: 1px solid var( --sv-line-strong );
+	border-radius: var( --sv-radius-sm );
+	background: var( --sv-surface );
+	color: var( --sv-ink );
+	font: inherit;
+	font-size: 1rem;
+	line-height: 1.4;
+	box-shadow: none;
+}
+
+.projectsfile-checkout textarea,
+.projectsfile-sheet textarea {
+	min-height: 72px;
+	resize: vertical;
+}
+
+.projectsfile-checkout input:focus,
+.projectsfile-checkout select:focus,
+.projectsfile-checkout textarea:focus,
+.projectsfile-track-form input:focus,
+.projectsfile-sheet textarea:focus {
+	border-color: var( --sv-accent );
+	outline: none;
+	box-shadow: 0 0 0 3px var( --sv-accent-line );
+}
+
+.projectsfile-checkout input:user-invalid,
+.projectsfile-checkout select:user-invalid {
+	border-color: var( --sv-danger );
+}
+
+.projectsfile-checkout input::placeholder,
+.projectsfile-checkout textarea::placeholder,
+.projectsfile-sheet textarea::placeholder {
+	color: #a8a29e;
+}
+
+.projectsfile-check {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 44px;
+	margin-top: 8px;
+	font-size: 0.9375rem;
+	cursor: pointer;
+}
+
+.projectsfile-check input {
+	width: 20px;
+	height: 20px;
+	margin: 0;
+	accent-color: var( --sv-accent );
+}
+
+/* Choice cards: service, timing and payment. */
+.projectsfile-choices {
+	display: grid;
+	grid-template-columns: repeat( auto-fit, minmax( min( 100%, 170px ), 1fr ) );
+	gap: 10px;
+	clear: both;
+}
+
+.projectsfile-choices--stack {
+	grid-template-columns: minmax( 0, 1fr );
+}
+
+.projectsfile-choice {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 2px;
+	min-height: 56px;
+	padding: 12px 16px 12px 46px;
+	border: 1.5px solid var( --sv-line );
+	border-radius: 12px;
+	background: var( --sv-surface );
+	cursor: pointer;
+}
+
+.projectsfile-choice:hover {
+	border-color: var( --sv-line-strong );
+}
+
+.projectsfile-choice input {
+	position: absolute;
+	top: 50%;
+	left: 16px;
+	width: 18px;
+	height: 18px;
+	margin: -9px 0 0;
+	accent-color: var( --sv-accent );
+}
+
+.projectsfile-choice:has( input:checked ) {
+	border-color: var( --sv-accent );
+	background: var( --sv-accent-soft );
+}
+
+.projectsfile-choice:has( input:focus-visible ) {
+	box-shadow: 0 0 0 3px var( --sv-accent-line );
+}
+
+.projectsfile-choice__title {
+	font-size: 0.9375rem;
+	font-weight: 600;
+	color: var( --sv-ink );
+}
+
+.projectsfile-choice__meta {
+	color: var( --sv-muted );
+	font-size: 0.8125rem;
+	line-height: 1.4;
+}
+
+.projectsfile-schedule {
+	display: grid;
+	grid-template-columns: repeat( auto-fit, minmax( min( 100%, 180px ), 1fr ) );
+	gap: 12px;
+	margin-top: 14px;
+}
+
+/* -------------------------------------------------------------------------
+ * Checkout
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-checkout__form {
+	display: grid;
+	grid-template-columns: minmax( 0, 1fr );
+	gap: 24px;
+	align-items: start;
+}
+
+/*
+ * Container queries, not media queries: the checkout sits in whatever
+ * column the theme gives it, and a 650px content column on a wide screen
+ * must not be split in two.
+ */
+.projectsfile-checkout,
+.projectsfile-step {
+	container-type: inline-size;
+}
+
+@container ( min-width: 800px ) {
+	.projectsfile-checkout__form {
+		grid-template-columns: minmax( 0, 1fr ) minmax( 320px, 380px );
+		gap: 32px;
+	}
+
+	.projectsfile-checkout__summary {
+		position: sticky;
+		top: calc( var( --sv-sticky-top ) + 24px );
+	}
+}
+
+.projectsfile-checkout__main {
+	display: grid;
+	gap: 16px;
+	min-width: 0;
+}
+
+.projectsfile-step {
+	min-width: 0;
+	margin: 0;
+	padding: 20px;
+	border: 1px solid var( --sv-line );
+	border-radius: var( --sv-radius );
+	background: var( --sv-surface );
+}
+
+.projectsfile-step__title {
+	float: left;
+	width: 100%;
+	margin: 0 0 14px;
+	padding: 0;
+	font-size: 1.0625rem;
+	font-weight: 600;
+	line-height: 1.3;
+	color: var( --sv-ink );
+}
+
+.projectsfile-step__title + * {
+	clear: both;
+}
+
+.projectsfile-step > .projectsfile-field + .projectsfile-check {
+	display: flex;
+}
+
+.projectsfile-summary {
+	padding: 20px;
+	border: 1px solid var( --sv-line );
+	border-radius: var( --sv-radius );
+	background: var( --sv-surface );
+	box-shadow: var( --sv-shadow );
+}
+
+.projectsfile-summary__head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 4px;
+}
+
+.projectsfile-summary__head h2,
+.projectsfile-summary > h2 {
+	margin: 0;
+	font-size: 1.125rem;
+	font-weight: 600;
+	color: var( --sv-ink );
+}
+
+.projectsfile-summary__head a {
+	color: var( --sv-accent );
+	font-size: 0.875rem;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.projectsfile-summary__head a:hover {
+	text-decoration: underline;
+}
+
+.projectsfile-summary .projectsfile-cart {
+	margin-bottom: 16px;
+}
+
+.projectsfile-summary__terms {
+	margin: 12px 0 0;
+	color: var( --sv-muted );
+	font-size: 0.8125rem;
+	text-align: center;
+}
+
+/* -------------------------------------------------------------------------
+ * Table bookings and branch finder
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-reservations form {
+	display: grid;
+	gap: 16px;
+}
+
+.projectsfile-reservations__slots {
+	margin-top: 16px;
+}
+
+.projectsfile-slots {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 8px;
+}
+
+.projectsfile-slot {
+	position: relative;
+	cursor: pointer;
+}
+
+.projectsfile-slot input {
+	position: absolute;
+	opacity: 0;
+	width: 1px;
+	height: 1px;
+}
+
+.projectsfile-slot span {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0 16px;
+	border: 1.5px solid var( --sv-line );
+	border-radius: 999px;
+	background: var( --sv-surface );
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.projectsfile-slot input:checked + span {
+	border-color: var( --sv-accent );
+	background: var( --sv-accent );
+	color: var( --sv-on-accent );
+}
+
+.projectsfile-slot input:focus-visible + span {
+	box-shadow: 0 0 0 3px var( --sv-accent-line );
+}
+
+.projectsfile-success {
+	padding: 24px;
+	border: 1px solid var( --sv-accent-line );
+	border-radius: var( --sv-radius );
+	background: var( --sv-accent-soft );
+}
+
+.projectsfile-success h2 {
+	margin: 0 0 8px;
+	font-size: 1.375rem;
+}
+
+.projectsfile-success p {
+	margin: 0 0 6px;
+}
+
+.projectsfile-reservations__result:focus {
+	outline: none;
+}
+
+.projectsfile-location-finder {
+	display: grid;
+	gap: 8px;
+	margin-bottom: 20px;
+}
+
+.projectsfile-row {
+	display: flex;
+	gap: 10px;
+}
+
+.projectsfile-row input {
+	flex: 1 1 auto;
+}
+
+.projectsfile-heading {
+	margin: 24px 0 12px;
+	font-size: 1.125rem;
+	font-weight: 600;
+}
+
+.projectsfile-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	border-top: 1px solid var( --sv-line );
+}
+
+.projectsfile-list__row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 14px 0;
+	border-bottom: 1px solid var( --sv-line );
+}
+
+.projectsfile-list__row > span {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.projectsfile-list__row .projectsfile-muted {
+	font-size: 0.875rem;
+}
+
+@media ( max-width: 520px ) {
+	.projectsfile-list__row {
+		flex-direction: column;
+		align-items: stretch;
+	}
+}
+
+/* -------------------------------------------------------------------------
+ * Opening hours
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-hours {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.projectsfile-hours li {
+	display: flex;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 8px 0;
+	border-bottom: 1px solid var( --sv-line );
+	font-variant-numeric: tabular-nums;
+}
+
+.projectsfile-hours li.is-today {
+	font-weight: 600;
+}
+
+/* -------------------------------------------------------------------------
+ * Dish page
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-single__back {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 44px;
+	margin-bottom: 12px;
+	color: var( --sv-ink-2 );
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.projectsfile-single__back:hover {
+	color: var( --sv-ink );
+}
+
+.projectsfile-single__grid {
+	display: grid;
+	grid-template-columns: minmax( 0, 1fr );
+	gap: 24px;
+	align-items: start;
+}
+
+@media ( min-width: 800px ) {
+	.projectsfile-single__grid {
+		grid-template-columns: minmax( 0, 1.15fr ) minmax( 0, 1fr );
+		gap: 40px;
+	}
+
+	.projectsfile-single__grid--no-media {
+		grid-template-columns: minmax( 0, 1fr );
+		max-width: 640px;
+	}
+}
+
+.projectsfile-single__media {
+	margin: 0;
+	border-radius: var( --sv-radius );
+	overflow: hidden;
+	background: var( --sv-surface-2 );
+	aspect-ratio: 4 / 3;
+}
+
+.projectsfile-single__media img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	object-fit: cover;
+}
+
+.projectsfile-single__panel {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.projectsfile-single__price {
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+	margin: 0;
+	font-variant-numeric: tabular-nums;
+}
+
+.projectsfile-single__price .projectsfile-item__now {
+	font-size: 1.75rem;
+}
+
+.projectsfile-single__lead {
+	margin: 0;
+	color: var( --sv-ink-2 );
+	font-size: 1.0625rem;
+	line-height: 1.6;
+}
+
+.projectsfile-single__add {
+	min-height: 52px;
+	font-size: 1rem;
+	border-radius: 12px;
+}
+
+.projectsfile-single__hint,
+.projectsfile-single__muted {
+	margin: 0;
+	color: var( --sv-muted );
+	font-size: 0.875rem;
+}
+
+.projectsfile-single__soldout {
+	margin: 0;
+	padding: 12px 14px;
+	border-radius: var( --sv-radius-sm );
+	background: var( --sv-surface-2 );
+	color: var( --sv-ink-2 );
+	font-weight: 600;
+}
+
+.projectsfile-single__facts {
+	display: grid;
+	grid-template-columns: repeat( auto-fit, minmax( 120px, 1fr ) );
+	gap: 10px;
+	margin: 4px 0 0;
+}
+
+.projectsfile-single__facts div {
+	padding: 12px 14px;
+	border: 1px solid var( --sv-line );
+	border-radius: var( --sv-radius-sm );
+}
+
+.projectsfile-single__facts dt {
+	color: var( --sv-muted );
+	font-size: 0.8125rem;
+}
+
+.projectsfile-single__facts dd {
+	margin: 2px 0 0;
+	font-weight: 600;
+}
+
+.projectsfile-single__details {
+	display: grid;
+	gap: 28px;
+	max-width: 720px;
+	margin-top: 40px;
+}
+
+.projectsfile-single__section h2 {
+	margin: 0 0 10px;
+	font-size: 1.125rem;
+	font-weight: 600;
+}
+
+.projectsfile-single__section p {
+	margin: 0;
+	line-height: 1.65;
+}
+
+.projectsfile-single__allergens {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.projectsfile-single__allergens li {
+	padding: 4px 12px;
+	border-radius: 999px;
+	background: var( --sv-warning-soft );
+	color: var( --sv-warning );
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+/* -------------------------------------------------------------------------
+ * Order tracking
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-track {
+	max-width: 640px;
+	margin: 0 auto;
+}
+
+.projectsfile-track__head h1 {
+	margin: 0;
+	font-size: clamp( 1.6rem, 1.3rem + 1.2vw, 2.1rem );
+	line-height: 1.2;
+}
+
+.projectsfile-track__number {
+	margin: 6px 0 24px;
+	color: var( --sv-muted );
+	font-variant-numeric: tabular-nums;
+}
+
+.projectsfile-track__steps {
+	margin: 0 0 24px;
+	padding: 0;
+	list-style: none;
+	counter-reset: projectsfile-step;
+}
+
+.projectsfile-track__step {
+	position: relative;
+	min-height: 44px;
+	padding: 0 0 18px 40px;
+	color: var( --sv-muted );
+	font-weight: 600;
+}
+
+.projectsfile-track__step::before {
+	content: "";
+	position: absolute;
+	top: 2px;
+	left: 0;
+	width: 22px;
+	height: 22px;
+	border: 2px solid var( --sv-line-strong );
+	border-radius: 50%;
+	background: var( --sv-surface );
+}
+
+.projectsfile-track__step:not( :last-child )::after {
+	content: "";
+	position: absolute;
+	top: 26px;
+	bottom: 2px;
+	left: 10px;
+	width: 2px;
+	background: var( --sv-line );
+}
+
+.projectsfile-track__step.is-done {
+	color: var( --sv-ink );
+}
+
+.projectsfile-track__step.is-done::before {
+	border-color: var( --sv-accent );
+	background: var( --sv-accent ) url( "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4L18 8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" ) center / 14px no-repeat;
+}
+
+.projectsfile-track__step.is-done:not( :last-child )::after {
+	background: var( --sv-accent );
+}
+
+.projectsfile-track__step.is-current {
+	color: var( --sv-ink );
+}
+
+.projectsfile-track__step.is-current::before {
+	border-color: var( --sv-accent );
+	box-shadow: 0 0 0 4px var( --sv-accent-soft );
+}
+
+.projectsfile-track__price {
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.projectsfile-track .projectsfile-list__row {
+	flex-direction: row;
+	align-items: flex-start;
+}
+
+.projectsfile-standalone__main {
+	max-width: var( --wp--style--global--wide-size, 1200px );
+	margin: 0 auto;
+	padding: 48px max( 20px, env( safe-area-inset-left ) );
+}
+
+.projectsfile-track__eta {
+	margin: 0 0 24px;
+	padding: 12px 14px;
+	border-radius: var( --sv-radius-sm );
+	background: var( --sv-surface-2 );
+	font-weight: 600;
+}
+
+.projectsfile-track__items h2 {
+	margin: 0 0 8px;
+}
+
+.projectsfile-track__again {
+	margin-top: 24px;
+}
+
+.projectsfile-track-form {
+	display: grid;
+	gap: 10px;
+	max-width: 480px;
+}
+
+/* -------------------------------------------------------------------------
+ * Toast
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-toast {
+	position: fixed;
+	left: 50%;
+	bottom: max( 96px, calc( env( safe-area-inset-bottom ) + 96px ) );
+	z-index: 100001;
+	max-width: min( 92vw, 440px );
+	padding: 12px 18px;
+	border-radius: 12px;
+	background: var( --sv-ink );
+	color: #fff;
+	font-size: 0.9375rem;
+	font-weight: 500;
+	line-height: 1.45;
+	box-shadow: var( --sv-shadow-lg );
+	transform: translateX( -50% );
+	animation: projectsfile-toast-in 0.2s ease-out;
+	transition: opacity 0.3s ease;
+}
+
+.projectsfile-toast.is-leaving {
+	opacity: 0;
+}
+
+@keyframes projectsfile-toast-in {
+	from {
+		opacity: 0;
+		transform: translate( -50%, 8px );
+	}
+}
+
+/* -------------------------------------------------------------------------
+ * Motion
+ * ---------------------------------------------------------------------- */
+
+@media ( prefers-reduced-motion: reduce ) {
+	.projectsfile-menu *,
+	.projectsfile-cart,
+	.projectsfile-cart *,
+	.projectsfile-cart-toggle,
+	.projectsfile-cart-backdrop,
+	.projectsfile-sheet *,
+	.projectsfile-toast,
+	.projectsfile-skeleton__card span {
+		animation: none !important;
+		transition: none !important;
+	}
+
+	.projectsfile-button.is-busy::after,
+	.projectsfile-add.is-busy::after,
+	.projectsfile-loading::before {
+		animation: projectsfile-spin 1.6s linear infinite !important;
+	}
+}
+
+.projectsfile-track .projectsfile-list {
+	border-top: 0;
+	font-size: 0.9375rem;
+}
+
+.projectsfile-track .projectsfile-cart__totals {
+	padding-top: 4px;
+}
+
+.projectsfile-track .projectsfile-cart__row--total {
+	margin-top: 0;
+	border-top: 0;
+}
+
+/*
+ * Many themes underline every link inside post content with a selector
+ * like `.entry-content a`. These are buttons and chips, not prose links.
+ */
+.projectsfile-menu a.projectsfile-menu__navlink,
+.projectsfile-menu a.projectsfile-item__link,
+.projectsfile-checkout a.projectsfile-button,
+.projectsfile-cart a.projectsfile-button,
+.projectsfile-track a.projectsfile-button,
+.projectsfile-single a.projectsfile-single__back,
+.projectsfile-summary .projectsfile-summary__head a,
+.projectsfile-empty a.projectsfile-button {
+	text-decoration: none;
+}
+
+.projectsfile-menu a.projectsfile-item__link:hover {
+	text-decoration: underline;
+}
+
+/* -------------------------------------------------------------------------
+ * Field errors, tooltips, toast actions
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-field__error {
+	margin: 0;
+	color: var( --sv-danger );
+	font-size: 0.875rem;
+	font-weight: 500;
+}
+
+.projectsfile-step > .projectsfile-field__error {
+	margin-top: 8px;
+}
+
+.projectsfile-checkout [aria-invalid="true"] {
+	border-color: var( --sv-danger ) !important;
+}
+
+/* Spinners wait 100ms, so quick answers never flash a loader. */
+.projectsfile-button.is-busy::after,
+.projectsfile-add.is-busy::after {
+	opacity: 0;
+	animation: projectsfile-spin 0.7s linear infinite, projectsfile-appear 0s linear 0.1s forwards;
+}
+
+@keyframes projectsfile-appear {
+	to {
+		opacity: 1;
+	}
+}
+
+/* Icon-only buttons name themselves on hover and on keyboard focus.
+ * The sheet's close button is already absolutely positioned, which anchors
+ * its tooltip; making it relative would drop it out of the corner. */
+.projectsfile-icon-button,
+.projectsfile-qty button {
+	position: relative;
+}
+
+.projectsfile-icon-button::after,
+.projectsfile-sheet__close::after,
+.projectsfile-qty button::after {
+	content: attr( aria-label );
+	position: absolute;
+	top: calc( 100% + 6px );
+	left: 50%;
+	z-index: 5;
+	padding: 4px 8px;
+	border-radius: 6px;
+	background: var( --sv-ink );
+	color: #fff;
+	font-size: 0.75rem;
+	font-weight: 500;
+	line-height: 1.3;
+	white-space: nowrap;
+	pointer-events: none;
+	opacity: 0;
+	transform: translate( -50%, -2px );
+	transition: opacity 0.15s ease-out, transform 0.15s ease-out;
+}
+
+.projectsfile-sheet__close::after,
+.projectsfile-cart__head .projectsfile-icon-button::after {
+	left: auto;
+	right: 0;
+	transform: translateY( -2px );
+}
+
+.projectsfile-icon-button:focus-visible::after,
+.projectsfile-sheet__close:focus-visible::after,
+.projectsfile-qty button:focus-visible::after {
+	opacity: 1;
+	transform: translate( -50%, 0 );
+}
+
+.projectsfile-sheet__close:focus-visible::after,
+.projectsfile-cart__head .projectsfile-icon-button:focus-visible::after {
+	transform: none;
+}
+
+@media ( hover: hover ) {
+	.projectsfile-icon-button:hover::after,
+	.projectsfile-sheet__close:hover::after,
+	.projectsfile-qty button:hover::after {
+		opacity: 1;
+		transform: translate( -50%, 0 );
+		transition-delay: 0.3s;
+	}
+
+	.projectsfile-sheet__close:hover::after,
+	.projectsfile-cart__head .projectsfile-icon-button:hover::after {
+		transform: none;
+	}
+}
+
+.projectsfile-sheet__foot .projectsfile-qty button::after {
+	top: auto;
+	bottom: calc( 100% + 6px );
+}
+
+.projectsfile-toast {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+
+.projectsfile-toast__action {
+	flex: 0 0 auto;
+	min-height: 36px;
+	padding: 0 12px;
+	border: 1px solid rgba( 255, 255, 255, 0.35 );
+	border-radius: 8px;
+	background: transparent;
+	color: #fff;
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.projectsfile-toast__action:hover {
+	background: rgba( 255, 255, 255, 0.12 );
+}
+
+.projectsfile-toast__action:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 2px;
+}
+
+.projectsfile-cart__empty .projectsfile-button {
+	margin-top: 16px;
+}
+
+/* -------------------------------------------------------------------------
+ * Savings: promo codes and reward points in the checkout summary.
+ * ---------------------------------------------------------------------- */
+.projectsfile-savings {
+	border-top: 1px solid var( --sv-line );
+	padding-block: 14px;
+	font-size: 0.875rem;
+}
+
+.projectsfile-savings__panel > summary {
+	cursor: pointer;
+	color: var( --sv-accent );
+	font-weight: 600;
+	list-style: none;
+	min-height: 32px;
+	display: flex;
+	align-items: center;
+}
+
+.projectsfile-savings__panel > summary::-webkit-details-marker {
+	display: none;
+}
+
+.projectsfile-savings__panel > summary::after {
+	content: "";
+	width: 7px;
+	height: 7px;
+	margin-left: 8px;
+	border-right: 2px solid currentColor;
+	border-bottom: 2px solid currentColor;
+	transform: rotate( 45deg ) translateY( -2px );
+	transition: transform 0.15s var( --sv-ease );
+}
+
+.projectsfile-savings__panel[open] > summary::after {
+	transform: rotate( -135deg );
+}
+
+.projectsfile-savings__panel[open] > summary {
+	margin-bottom: 8px;
+}
+
+.projectsfile-savings__title {
+	margin: 0 0 2px;
+	font-weight: 600;
+	color: var( --sv-ink );
+}
+
+.projectsfile-savings__meta {
+	margin: 0 0 10px;
+	color: var( --sv-muted );
+}
+
+.projectsfile-savings .projectsfile-field {
+	margin: 0;
+}
+
+.projectsfile-inline {
+	display: flex;
+	gap: 8px;
+}
+
+.projectsfile-inline input {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.projectsfile-inline .projectsfile-button {
+	flex: 0 0 auto;
+}
+
+.projectsfile-savings__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 16px;
+	margin-top: 6px;
+}
+
+.projectsfile-link {
+	background: none;
+	border: 0;
+	padding: 6px 0;
+	min-height: 32px;
+	font: inherit;
+	color: var( --sv-accent );
+	font-weight: 600;
+	cursor: pointer;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.projectsfile-link:focus-visible {
+	outline: 2px solid var( --sv-accent );
+	outline-offset: 2px;
+	border-radius: 4px;
+}
+
+.projectsfile-codes {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.projectsfile-codes:not( :empty ) {
+	margin-top: 10px;
+}
+
+.projectsfile-code {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 4px 2px 12px;
+	border-radius: 999px;
+	background: var( --sv-success-soft );
+	color: var( --sv-success );
+	font-weight: 600;
+	letter-spacing: 0.02em;
+}
+
+.projectsfile-code button {
+	display: inline-grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+
+.projectsfile-code button svg {
+	width: 16px;
+	height: 16px;
+}
+
+.projectsfile-code button:hover {
+	background: color-mix( in srgb, var( --sv-success ) 12%, transparent );
+}
+
+/*
+ * Some classic themes (Astra, Kadence, GeneratePress) give `.alignwide`
+ * negative margins on small screens, which pushes the menu to the very edge
+ * of the phone. A wide alignment means nothing at phone width, so sit inside
+ * the theme's content padding there.
+ */
+@media ( max-width: 921px ) {
+	.projectsfile-menu.alignwide,
+	.projectsfile-checkout.alignwide,
+	.projectsfile-tracking.alignwide,
+	.projectsfile-reservations.alignwide,
+	.projectsfile-locations.alignwide,
+	.projectsfile-rewards.alignwide,
+	.projectsfile-offers.alignwide,
+	.projectsfile-single.alignwide {
+		margin-left: 0 !important;
+		margin-right: 0 !important;
+		width: auto !important;
+		max-width: 100% !important;
+	}
+}
+
+/* -------------------------------------------------------------------------
+ * Rewards page
+ * ---------------------------------------------------------------------- */
+.projectsfile-rewards {
+	container-type: inline-size;
+	color: var( --sv-ink );
+}
+
+.projectsfile-rewards__hero {
+	display: grid;
+	gap: 24px;
+	padding: 24px;
+	margin-bottom: 32px;
+	border: 1px solid var( --sv-line );
+	border-radius: var( --sv-radius );
+	background: var( --sv-surface );
+	box-shadow: var( --sv-shadow );
+}
+
+@container ( min-width: 640px ) {
+	.projectsfile-rewards__hero {
+		grid-template-columns: minmax( 0, 1fr ) minmax( 0, 1.3fr );
+		padding: 32px;
+	}
+}
+
+.projectsfile-rewards__eyebrow {
+	margin: 0;
+	color: var( --sv-muted );
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+.projectsfile-rewards__balance {
+	margin: 4px 0;
+	font-size: clamp( 2.5rem, 2rem + 3vw, 3.5rem );
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: -0.02em;
+	font-variant-numeric: tabular-nums;
+}
+
+.projectsfile-rewards__worth {
+	margin: 0;
+	color: var( --sv-success );
+	font-weight: 600;
+}
+
+.projectsfile-rewards__how {
+	padding: 20px;
+	border-radius: var( --sv-radius-sm );
+	background: var( --sv-surface-2 );
+}
+
+.projectsfile-rewards__how-title {
+	margin: 0 0 8px;
+	font-weight: 600;
+}
+
+.projectsfile-rewards__how ul {
+	margin: 0 0 16px;
+	padding-left: 1.2em;
+	color: var( --sv-ink-2 );
+	line-height: 1.6;
+}
+
+.projectsfile-rewards__section {
+	margin-bottom: 32px;
+}
+
+.projectsfile-rewards__title {
+	margin: 0 0 12px;
+	font-size: 1.25rem;
+	font-weight: 600;
+}
+
+.projectsfile-ledger {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	border-top: 1px solid var( --sv-line );
+}
+
+.projectsfile-ledger__row {
+	display: grid;
+	grid-template-columns: minmax( 0, 1fr ) auto;
+	grid-template-areas: "what points" "when points";
+	gap: 2px 16px;
+	padding: 12px 0;
+	border-bottom: 1px solid var( --sv-line );
+}
+
+.projectsfile-ledger__what {
+	grid-area: what;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 8px;
+}
+
+.projectsfile-ledger__what span {
+	color: var( --sv-ink-2 );
+}
+
+.projectsfile-ledger__when {
+	grid-area: when;
+	color: var( --sv-muted );
+	font-size: 0.875rem;
+}
+
+.projectsfile-ledger__points {
+	grid-area: points;
+	align-self: center;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+.projectsfile-ledger__points.is-positive {
+	color: var( --sv-success );
+}
+
+.projectsfile-ledger__points.is-negative {
+	color: var( --sv-ink-2 );
+}
+
+.projectsfile-table-scroll {
+	overflow-x: auto;
+}
+
+.projectsfile-orders {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.9375rem;
+}
+
+.projectsfile-orders th,
+.projectsfile-orders td {
+	padding: 12px 8px;
+	border-bottom: 1px solid var( --sv-line );
+	text-align: left;
+	white-space: nowrap;
+}
+
+.projectsfile-orders th {
+	color: var( --sv-muted );
+	font-size: 0.8125rem;
+	font-weight: 600;
+}
+
+.projectsfile-orders__num {
+	text-align: right !important;
+	font-variant-numeric: tabular-nums;
+}
+
+.projectsfile-orders a {
+	color: var( --sv-accent );
+	font-weight: 600;
+}
+
+.projectsfile-status {
+	display: inline-flex;
+	padding: 2px 10px;
+	border-radius: 999px;
+	background: var( --sv-surface-2 );
+	color: var( --sv-ink-2 );
+	font-size: 0.8125rem;
+	font-weight: 600;
+}
+
+.projectsfile-status--success {
+	background: var( --sv-success-soft );
+	color: var( --sv-success );
+}
+
+.projectsfile-status--warning {
+	background: var( --sv-warning-soft );
+	color: var( --sv-warning );
+}
+
+.projectsfile-status--danger {
+	background: var( --sv-danger-soft );
+	color: var( --sv-danger );
+}
+
+/* Open now / closed now badge. */
+.projectsfile-open-status {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 4px 12px;
+	border-radius: 999px;
+	font-weight: 600;
+	font-size: 0.875rem;
+}
+
+.projectsfile-open-status__dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.projectsfile-open-status.is-open {
+	background: var( --sv-success-soft );
+	color: var( --sv-success );
+}
+
+.projectsfile-open-status.is-closed {
+	background: var( --sv-surface-2 );
+	color: var( --sv-ink-2 );
+}
+
+.projectsfile-savings__error {
+	margin: 6px 0 0;
+	color: var( --sv-danger );
+	font-size: 0.875rem;
+	font-weight: 500;
+}
+
+/* Theme-proofing: classic themes restyle every <button>, <table> and <ul>. */
+.projectsfile-checkout .projectsfile-link,
+.projectsfile-checkout .projectsfile-link:hover,
+.projectsfile-checkout .projectsfile-link:focus,
+.projectsfile-checkout .projectsfile-link:active {
+	background: none !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	padding: 6px 0 !important;
+	color: var( --sv-accent ) !important;
+	font-size: inherit !important;
+	line-height: 1.4 !important;
+}
+
+.projectsfile-checkout .projectsfile-code button,
+.projectsfile-checkout .projectsfile-code button:hover,
+.projectsfile-checkout .projectsfile-code button:focus {
+	padding: 0 !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	color: inherit !important;
+	min-height: 0;
+	line-height: 1 !important;
+}
+
+.projectsfile-checkout .projectsfile-code button:not( :hover ) {
+	background: transparent !important;
+}
+
+.projectsfile-rewards .projectsfile-button {
+	text-decoration: none !important;
+}
+
+.projectsfile-rewards__hero {
+	align-items: start;
+}
+
+.projectsfile-rewards .projectsfile-ledger,
+.projectsfile-rewards__how ul {
+	margin-left: 0 !important;
+}
+
+.projectsfile-rewards__how ul {
+	padding-left: 1.2em !important;
+}
+
+.projectsfile-rewards .projectsfile-orders,
+.projectsfile-rewards .projectsfile-orders th,
+.projectsfile-rewards .projectsfile-orders td {
+	border: 0 !important;
+	background: transparent;
+}
+
+.projectsfile-rewards .projectsfile-orders tr {
+	border-bottom: 1px solid var( --sv-line ) !important;
+}
+
+/* Theme paragraph and list margins win on specificity; restate ours. */
+.projectsfile-rewards .projectsfile-rewards__eyebrow { margin: 0; }
+.projectsfile-rewards .projectsfile-rewards__balance { margin: 4px 0 6px; }
+.projectsfile-rewards .projectsfile-rewards__worth { margin: 0; }
+.projectsfile-rewards .projectsfile-rewards__how-title { margin: 0 0 8px; }
+.projectsfile-rewards .projectsfile-rewards__how ul { margin: 0 0 16px; }
+.projectsfile-rewards ul.projectsfile-ledger { margin: 0 !important; padding: 0 !important; }
+.projectsfile-checkout .projectsfile-savings p.projectsfile-savings__title { margin: 0 0 2px; }
+.projectsfile-checkout .projectsfile-savings p.projectsfile-savings__meta { margin: 0 0 10px; }
+.projectsfile-checkout .projectsfile-savings p.projectsfile-field__hint { margin: 6px 0 0; }
+
+@container ( max-width: 520px ) {
+	.projectsfile-rewards .projectsfile-orders__date {
+		display: none;
+	}
+
+	.projectsfile-rewards .projectsfile-orders th,
+	.projectsfile-rewards .projectsfile-orders td {
+		padding: 10px 6px;
+		white-space: normal;
+	}
+}
+
+/* Classic themes paint every <button>; keep the sheet's close button ours. */
+.projectsfile-sheet .projectsfile-sheet__close,
+.projectsfile-sheet .projectsfile-sheet__close:hover,
+.projectsfile-sheet .projectsfile-sheet__close:focus {
+	padding: 0 !important;
+	border: 1px solid var( --sv-line ) !important;
+	border-radius: 50% !important;
+	background: var( --sv-surface ) !important;
+	color: var( --sv-ink ) !important;
+	box-shadow: 0 1px 2px rgba( 28, 25, 23, 0.08 ) !important;
+	line-height: 1 !important;
+}
+
+/* -------------------------------------------------------------------------
+ * Offers page
+ * ---------------------------------------------------------------------- */
+.projectsfile-offers {
+	container-type: inline-size;
+	color: var( --sv-ink );
+}
+
+.projectsfile-offers .projectsfile-offers__list {
+	list-style: none;
+	margin: 0 !important;
+	padding: 0 !important;
+	display: grid;
+	gap: 20px;
+	align-items: start;
+}
+
+@container ( min-width: 720px ) {
+	.projectsfile-offers .projectsfile-offers__list {
+		grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	}
+}
+
+.projectsfile-offer {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 20px;
+	border: 1px solid var( --sv-line );
+	border-radius: var( --sv-radius );
+	background: var( --sv-surface );
+	box-shadow: var( --sv-shadow );
+}
+
+.projectsfile-offer__badge {
+	display: inline-block;
+	margin-bottom: 8px;
+	padding: 3px 10px;
+	border-radius: 999px;
+	background: var( --sv-accent );
+	color: #fff;
+	font-size: 0.8125rem;
+	font-weight: 700;
+}
+
+.projectsfile-offers .projectsfile-offer__name {
+	margin: 0 0 4px;
+	font-size: 1.25rem;
+	font-weight: 650;
+	line-height: 1.25;
+}
+
+.projectsfile-offers .projectsfile-offer__description {
+	margin: 0 0 6px;
+	color: var( --sv-ink-2 );
+}
+
+.projectsfile-offers .projectsfile-offer__when {
+	margin: 0 0 14px;
+	color: var( --sv-muted );
+	font-size: 0.875rem;
+}
+
+.projectsfile-offers .projectsfile-offer__dishes {
+	list-style: none;
+	margin: 0 !important;
+	padding: 0 !important;
+	border-top: 1px solid var( --sv-line );
+}
+
+.projectsfile-offer__dish {
+	display: grid;
+	grid-template-columns: 48px minmax( 0, 1fr ) auto auto;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+	padding: 10px 0;
+	border-bottom: 1px solid var( --sv-line );
+}
+
+.projectsfile-offer__dish img,
+.projectsfile-offer__placeholder {
+	width: 48px;
+	height: 48px;
+	border-radius: 10px;
+	object-fit: cover;
+}
+
+.projectsfile-offer__placeholder {
+	display: grid;
+	place-items: center;
+	background: var( --sv-surface-2 );
+	color: var( --sv-muted );
+	font-weight: 700;
+}
+
+.projectsfile-offer__dish-name {
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.projectsfile-offer__price {
+	color: var( --sv-ink-2 );
+	font-variant-numeric: tabular-nums;
+}
+
+.projectsfile-offers .projectsfile-offer__add,
+.projectsfile-offers .projectsfile-offer__add:hover,
+.projectsfile-offers .projectsfile-offer__add:focus {
+	min-height: 36px;
+	padding: 0 14px !important;
+	border: 1px solid var( --sv-accent ) !important;
+	border-radius: 999px !important;
+	background: transparent !important;
+	color: var( --sv-accent ) !important;
+	font: inherit;
+	font-weight: 600;
+	line-height: 1 !important;
+	cursor: pointer;
+}
+
+.projectsfile-offers .projectsfile-offer__add:hover {
+	background: var( --sv-accent ) !important;
+	color: #fff !important;
+}
+
+.projectsfile-offers .projectsfile-offer__add.is-added {
+	background: var( --sv-accent ) !important;
+	color: #fff !important;
+}
+
+.projectsfile-offers .projectsfile-offer__add:focus-visible {
+	outline: 2px solid var( --sv-accent );
+	outline-offset: 2px;
+}
+
+.projectsfile-offers .projectsfile-offer__add:disabled {
+	opacity: 0.6;
+	cursor: progress;
+}
+
+.projectsfile-cart__table {
+	margin: 0 0 0.75rem;
+	font-weight: 600;
+}

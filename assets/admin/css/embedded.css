@@ -1,0 +1,439 @@
+/*
+ * A Restaurant screen shown inside the full-screen app.
+ *
+ * Hides WordPress's own menus and toolbar (the app provides navigation and
+ * Exit), and dresses the screen in the app's theme: light ivory and amber,
+ * or warm charcoal when the user switches the app to dark mode. Every
+ * colour token is pinned here for both, so the computer's own dark mode
+ * setting never turns half of a screen dark inside the light app.
+ */
+
+/* WordPress animates between admin pages. Inside the app's frame that
+   animation can be cut off by the app itself (a reload, a new screen), which
+   the browser reports as an error; the app shows its own loading bar. */
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition {
+		navigation: none;
+	}
+}
+
+/* ---- WordPress chrome ------------------------------------------------- */
+
+html.wp-toolbar {
+	padding-top: 0 !important;
+}
+
+body.projectsfile-embedded #wpadminbar,
+body.projectsfile-embedded #adminmenumain,
+body.projectsfile-embedded #adminmenuback,
+body.projectsfile-embedded #adminmenuwrap,
+body.projectsfile-embedded #wpfooter {
+	display: none !important;
+}
+
+body.projectsfile-embedded #wpcontent,
+body.projectsfile-embedded #wpfooter {
+	margin-left: 0 !important;
+}
+
+body.projectsfile-embedded #wpcontent {
+	padding-left: 24px;
+	padding-right: 24px;
+}
+
+body.projectsfile-embedded #wpbody-content {
+	padding-bottom: 32px;
+}
+
+/* ---- Colour tokens the plugin's screens use ---------------------------- */
+
+body.projectsfile-embedded {
+	--df-bg: #fbf8f3;
+	--df-surface: #ffffff;
+	--df-surface-2: #fbf8f3;
+	--df-surface-3: #f3ede4;
+	--df-border: #e4dace;
+	/* 3.99:1 on white, so the edges of form fields are visible (WCAG 1.4.11). */
+	--df-border-strong: #8c7d6c;
+	--df-text: #2b2119;
+	--df-text-muted: #6e6154;
+	--df-text-subtle: #7a6b5b;
+	--df-accent: #a8641a;
+	--df-accent-hover: #8e530f;
+	--df-accent-soft: #f6ead6;
+	--df-accent-border: #e3c79b;
+	--df-on-accent: #ffffff;
+	--df-success: #1f7a4d;
+	--df-success-soft: #e8f5ee;
+	--df-warning: #9a6212;
+	--df-warning-soft: #fdf3e2;
+	--df-danger: #b4271f;
+	--df-danger-soft: #fdeceb;
+	--df-info: #22557f;
+	--df-info-soft: #eaf2f9;
+	--df-shadow-sm: 0 1px 2px rgba(43, 33, 25, 0.06);
+	--df-shadow: 0 1px 3px rgba(43, 33, 25, 0.08), 0 8px 24px -12px rgba(43, 33, 25, 0.16);
+	--df-shadow-lg: 0 2px 6px rgba(43, 33, 25, 0.08), 0 24px 48px -24px rgba(43, 33, 25, 0.26);
+	/* WordPress's own elements. */
+	--pf-link: #9a5d10;
+	--pf-field: #ffffff;
+	--pf-row-alt: #fdfbf7;
+	--pf-row-hover: #f8f1e6;
+
+	background: var(--df-bg);
+	color: var(--df-text);
+	color-scheme: light;
+}
+
+body.projectsfile-embedded.pf-theme-dark {
+	--df-bg: #1a1613;
+	--df-surface: #221d19;
+	--df-surface-2: #27211c;
+	--df-surface-3: #2e2721;
+	--df-border: #3a322b;
+	/* 3:1 against the surface, so form field edges stay visible. */
+	--df-border-strong: #7a6c5e;
+	--df-text: #f3ece4;
+	--df-text-muted: #b5a898;
+	--df-text-subtle: #a39686;
+	--df-accent: #d9913f;
+	--df-accent-hover: #eaae67;
+	--df-accent-soft: #33261a;
+	--df-accent-border: #5a4127;
+	--df-on-accent: #1a1613;
+	--df-success: #4cb37c;
+	--df-success-soft: #1a2b21;
+	--df-warning: #d99b3f;
+	--df-warning-soft: #2d2417;
+	--df-danger: #ef6b62;
+	--df-danger-soft: #2f1c1a;
+	--df-info: #5ea3d8;
+	--df-info-soft: #16232e;
+	--df-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+	--df-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+	--df-shadow-lg: 0 2px 6px rgba(0, 0, 0, 0.5), 0 24px 48px -24px rgba(0, 0, 0, 0.7);
+	--pf-link: #e3a052;
+	--pf-field: #1d1915;
+	--pf-row-alt: #1f1a16;
+	--pf-row-hover: #2a231d;
+
+	color-scheme: dark;
+}
+
+/* ---- WordPress's own elements ----------------------------------------- */
+
+body.projectsfile-embedded #wpwrap,
+body.projectsfile-embedded #wpcontent,
+body.projectsfile-embedded #wpbody,
+body.projectsfile-embedded #wpbody-content {
+	background: var(--df-bg);
+}
+
+body.projectsfile-embedded .wrap h1,
+body.projectsfile-embedded .wp-list-table .row-title,
+body.projectsfile-embedded .wp-list-table .column-title strong a {
+	color: var(--df-text);
+}
+
+body.projectsfile-embedded a {
+	color: var(--pf-link);
+}
+
+body.projectsfile-embedded a:hover,
+body.projectsfile-embedded a:active {
+	color: var(--df-accent-hover);
+}
+
+body.projectsfile-embedded .row-actions .trash a,
+body.projectsfile-embedded .row-actions .delete a,
+body.projectsfile-embedded a.submitdelete {
+	color: var(--df-danger);
+}
+
+body.projectsfile-embedded a:focus,
+body.projectsfile-embedded button:focus,
+body.projectsfile-embedded input:focus,
+body.projectsfile-embedded select:focus,
+body.projectsfile-embedded textarea:focus,
+body.projectsfile-embedded .button:focus {
+	outline: 2px solid var(--df-accent);
+	outline-offset: 1px;
+	box-shadow: none;
+}
+
+/* Tables */
+body.projectsfile-embedded .widefat,
+body.projectsfile-embedded .wp-list-table {
+	background: var(--df-surface);
+	border-color: var(--df-border);
+	box-shadow: var(--df-shadow-sm);
+}
+
+body.projectsfile-embedded .striped > tbody > :nth-child(odd),
+body.projectsfile-embedded ul.striped > :nth-child(odd),
+body.projectsfile-embedded .alternate {
+	background: var(--pf-row-alt);
+}
+
+body.projectsfile-embedded .wp-list-table tbody tr:hover {
+	background: var(--pf-row-hover);
+}
+
+/* Form controls */
+body.projectsfile-embedded input[type="text"],
+body.projectsfile-embedded input[type="search"],
+body.projectsfile-embedded input[type="email"],
+body.projectsfile-embedded input[type="url"],
+body.projectsfile-embedded input[type="tel"],
+body.projectsfile-embedded input[type="number"],
+body.projectsfile-embedded input[type="password"],
+body.projectsfile-embedded input[type="date"],
+body.projectsfile-embedded input[type="time"],
+body.projectsfile-embedded input[type="datetime-local"],
+body.projectsfile-embedded select,
+body.projectsfile-embedded textarea {
+	background-color: var(--pf-field);
+	border-color: var(--df-border-strong);
+	color: var(--df-text);
+}
+
+body.projectsfile-embedded input[type="checkbox"],
+body.projectsfile-embedded input[type="radio"] {
+	border-color: var(--df-border-strong);
+}
+
+/* WordPress 7 fills a ticked box with the admin colour (blue); keep it in
+   the app's palette: white box, amber edge, amber tick. */
+body.projectsfile-embedded input[type="checkbox"]:checked {
+	background-color: var(--pf-field);
+	border-color: var(--df-accent);
+}
+
+body.projectsfile-embedded input[type="checkbox"]:checked::before {
+	content: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2020%2020%27%3E%3Cpath%20d%3D%27M14.83%204.89l1.34.94-5.81%208.38H9.02L5.78%209.67l1.34-1.25%202.57%202.4z%27%20fill%3D%27%23a8641a%27%2F%3E%3C%2Fsvg%3E");
+}
+
+body.projectsfile-embedded.pf-theme-dark input[type="checkbox"]:checked::before {
+	content: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2020%2020%27%3E%3Cpath%20d%3D%27M14.83%204.89l1.34.94-5.81%208.38H9.02L5.78%209.67l1.34-1.25%202.57%202.4z%27%20fill%3D%27%23e3a052%27%2F%3E%3C%2Fsvg%3E");
+}
+
+body.projectsfile-embedded input[type="radio"]:checked::before {
+	background: var(--df-accent);
+}
+
+/* Buttons */
+body.projectsfile-embedded .button,
+body.projectsfile-embedded .button-secondary,
+body.projectsfile-embedded .page-title-action {
+	background: var(--pf-field);
+	border-color: var(--df-border-strong);
+	color: var(--df-text);
+}
+
+body.projectsfile-embedded .button:hover,
+body.projectsfile-embedded .button-secondary:hover,
+body.projectsfile-embedded .page-title-action:hover {
+	background: var(--pf-row-hover);
+	border-color: var(--df-accent);
+	color: var(--df-text);
+}
+
+body.projectsfile-embedded .button-primary,
+body.projectsfile-embedded .wp-core-ui .button-primary {
+	background: var(--df-accent);
+	border-color: var(--df-accent);
+	color: var(--df-on-accent);
+}
+
+body.projectsfile-embedded .button-primary:hover,
+body.projectsfile-embedded .button-primary:focus {
+	background: var(--df-accent-hover);
+	border-color: var(--df-accent-hover);
+	color: var(--df-on-accent);
+}
+
+body.projectsfile-embedded .nav-tab-active,
+body.projectsfile-embedded .nav-tab-active:hover {
+	background: var(--df-bg);
+	border-bottom-color: var(--df-bg);
+}
+
+@media (max-width: 782px) {
+	body.projectsfile-embedded #wpcontent {
+		padding-left: 12px;
+		padding-right: 12px;
+	}
+
+	body.projectsfile-embedded #wpbody {
+		padding-top: 0 !important;
+	}
+}
+
+/* ---- One title per screen ---------------------------------------------- */
+
+/* The app's top bar already names the screen. The screen's own heading
+   stays in the page for screen readers, just not on screen twice. */
+body.projectsfile-embedded .projectsfile-header__title,
+body.projectsfile-embedded .wrap > h1.wp-heading-inline {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+body.projectsfile-embedded .projectsfile-header__mark {
+	display: none;
+}
+
+body.projectsfile-embedded .wrap > h1.wp-heading-inline + .page-title-action {
+	margin-left: 0;
+}
+
+/* With the title shown in the app's top bar, the screen's header only
+   carries its description and actions, so it needs less room. */
+body.projectsfile-embedded .projectsfile-header {
+	padding-top: 16px;
+}
+
+body.projectsfile-embedded .projectsfile-header__bar {
+	align-items: center;
+	min-height: 40px;
+}
+
+/* ---- WordPress's own screens in dark mode ------------------------------ */
+
+/* Lists, category forms and the dish editor come from WordPress itself,
+   which paints them white with near-black text. Re-dress them in dark. */
+body.projectsfile-embedded.pf-theme-dark h1,
+body.projectsfile-embedded.pf-theme-dark h2,
+body.projectsfile-embedded.pf-theme-dark h3,
+body.projectsfile-embedded.pf-theme-dark h4,
+body.projectsfile-embedded.pf-theme-dark label,
+body.projectsfile-embedded.pf-theme-dark legend,
+body.projectsfile-embedded.pf-theme-dark th,
+body.projectsfile-embedded.pf-theme-dark td,
+body.projectsfile-embedded.pf-theme-dark .form-table th,
+body.projectsfile-embedded.pf-theme-dark .wp-list-table th a,
+body.projectsfile-embedded.pf-theme-dark .postbox .hndle,
+body.projectsfile-embedded.pf-theme-dark .subsubsub .current,
+body.projectsfile-embedded.pf-theme-dark #wpbody-content {
+	color: var(--df-text);
+}
+
+body.projectsfile-embedded.pf-theme-dark .description,
+body.projectsfile-embedded.pf-theme-dark p.description,
+body.projectsfile-embedded.pf-theme-dark .subsubsub,
+body.projectsfile-embedded.pf-theme-dark .displaying-num,
+body.projectsfile-embedded.pf-theme-dark .count {
+	color: var(--df-text-muted);
+}
+
+body.projectsfile-embedded.pf-theme-dark .wp-list-table thead th,
+body.projectsfile-embedded.pf-theme-dark .wp-list-table tfoot th,
+body.projectsfile-embedded.pf-theme-dark .wp-list-table thead td,
+body.projectsfile-embedded.pf-theme-dark .wp-list-table tfoot td,
+body.projectsfile-embedded.pf-theme-dark .widefat thead tr,
+body.projectsfile-embedded.pf-theme-dark #newmeta,
+body.projectsfile-embedded.pf-theme-dark #newmeta th,
+body.projectsfile-embedded.pf-theme-dark #list-table th,
+body.projectsfile-embedded.pf-theme-dark th.left {
+	background: var(--df-surface-3);
+	border-color: var(--df-border);
+}
+
+body.projectsfile-embedded.pf-theme-dark .widefat td,
+body.projectsfile-embedded.pf-theme-dark .widefat th {
+	border-color: var(--df-border);
+}
+
+/* Boxes on the dish editor */
+body.projectsfile-embedded.pf-theme-dark .postbox,
+body.projectsfile-embedded.pf-theme-dark .postbox-header,
+body.projectsfile-embedded.pf-theme-dark .stuffbox,
+body.projectsfile-embedded.pf-theme-dark .categorydiv div.tabs-panel,
+body.projectsfile-embedded.pf-theme-dark .category-tabs li.tabs,
+body.projectsfile-embedded.pf-theme-dark #screen-meta,
+body.projectsfile-embedded.pf-theme-dark #screen-meta-links .show-settings,
+body.projectsfile-embedded.pf-theme-dark .notice,
+body.projectsfile-embedded.pf-theme-dark div.updated,
+body.projectsfile-embedded.pf-theme-dark div.error {
+	background: var(--df-surface);
+	border-color: var(--df-border);
+	color: var(--df-text);
+}
+
+body.projectsfile-embedded.pf-theme-dark #major-publishing-actions,
+body.projectsfile-embedded.pf-theme-dark #post-status-info,
+body.projectsfile-embedded.pf-theme-dark .wp-editor-tools,
+body.projectsfile-embedded.pf-theme-dark .quicktags-toolbar,
+body.projectsfile-embedded.pf-theme-dark div.mce-toolbar-grp,
+body.projectsfile-embedded.pf-theme-dark .mce-panel {
+	background: var(--df-surface-3);
+	border-color: var(--df-border);
+}
+
+body.projectsfile-embedded.pf-theme-dark #titlediv #title,
+body.projectsfile-embedded.pf-theme-dark .wp-editor-container,
+body.projectsfile-embedded.pf-theme-dark textarea.wp-editor-area,
+body.projectsfile-embedded.pf-theme-dark .mce-edit-area,
+body.projectsfile-embedded.pf-theme-dark div.mce-panel.mce-menubar,
+body.projectsfile-embedded.pf-theme-dark .mce-btn {
+	background: var(--pf-field);
+	border-color: var(--df-border-strong);
+	color: var(--df-text);
+}
+
+body.projectsfile-embedded.pf-theme-dark .wp-switch-editor {
+	background: var(--df-surface-3);
+	border-color: var(--df-border);
+	color: var(--df-text-muted);
+}
+
+body.projectsfile-embedded.pf-theme-dark .html-active .switch-html,
+body.projectsfile-embedded.pf-theme-dark .tmce-active .switch-tmce {
+	background: var(--df-surface-3);
+	color: var(--df-text);
+}
+
+/* Editor toolbar icons are drawn in the text colour. */
+body.projectsfile-embedded.pf-theme-dark .mce-btn button,
+body.projectsfile-embedded.pf-theme-dark .mce-ico,
+body.projectsfile-embedded.pf-theme-dark .mce-btn .mce-txt,
+body.projectsfile-embedded.pf-theme-dark .mce-caret,
+body.projectsfile-embedded.pf-theme-dark .postbox .handle-actions button,
+body.projectsfile-embedded.pf-theme-dark .ed_button {
+	color: var(--df-text-muted);
+	border-top-color: var(--df-text-muted);
+}
+
+body.projectsfile-embedded.pf-theme-dark .ed_button {
+	background: var(--df-surface);
+	border-color: var(--df-border-strong);
+}
+
+/* WordPress styles these two by id and by a long toolbar rule. */
+body.projectsfile-embedded.pf-theme-dark #wp-content-editor-tools {
+	background: var(--df-bg);
+}
+
+body.projectsfile-embedded.pf-theme-dark .mce-toolbar .mce-btn-group .mce-btn.mce-listbox,
+body.projectsfile-embedded.pf-theme-dark .mce-toolbar .mce-btn-group .mce-btn.mce-menubtn {
+	background: var(--pf-field);
+	border-color: var(--df-border-strong);
+	color: var(--df-text);
+}
+
+body.projectsfile-embedded.pf-theme-dark .category-tabs li.tabs a,
+body.projectsfile-embedded.pf-theme-dark .category-tabs li.tabs {
+	color: var(--df-text);
+}
+
+body.projectsfile-embedded.pf-theme-dark .tagcloud-link,
+body.projectsfile-embedded.pf-theme-dark .button-link {
+	color: var(--pf-link);
+}

@@ -1,0 +1,538 @@
+/*
+ * The full-screen restaurant app: sidebar, header, Exit, and the frame the
+ * Restaurant screens load in. Light ivory and sand with one warm amber accent.
+ */
+
+/* The page-transition opt-in is printed inline in the app's <head>, so the
+   browser sees it before this file loads. */
+
+.pf-app {
+	--pf-bg: #fbf8f3;
+	--pf-sidebar: #f3ede4;
+	--pf-raise: #ece3d6;
+	--pf-border: #e4dace;
+	--pf-text: #2b2119;
+	--pf-muted: #6e6154;
+	--pf-accent: #a8641a;
+	--pf-accent-strong: #9a5d10;
+	--pf-accent-hover: #8e530f;
+	--pf-accent-soft: #f0e2c8;
+	--pf-on-accent: #ffffff;
+	--pf-topbar: #fffdf9;
+	--pf-radius: 10px;
+	--pf-sidebar-width: 264px;
+	--pf-topbar-height: 64px;
+	--pf-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	--pf-font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+	--pf-ease: 160ms cubic-bezier(0.4, 0, 0.2, 1);
+
+	margin: 0;
+	height: 100vh;
+	height: 100dvh;
+	overflow: hidden;
+	display: grid;
+	grid-template-columns: var(--pf-sidebar-width) minmax(0, 1fr);
+	background: var(--pf-bg);
+	color: var(--pf-text);
+	font: 14px/1.5 var(--pf-font);
+	-webkit-font-smoothing: antialiased;
+	color-scheme: light;
+}
+
+/* Dark mode, chosen with the switch in the top bar: warm charcoal with the
+   same amber accent, lifted so it stays readable on the dark ground. */
+.pf-app[data-pf-theme="dark"] {
+	--pf-bg: #1a1613;
+	--pf-sidebar: #211c18;
+	--pf-raise: #2e2721;
+	--pf-border: #3a322b;
+	--pf-text: #f3ece4;
+	--pf-muted: #b5a898;
+	--pf-accent: #d9913f;
+	--pf-accent-strong: #e3a052;
+	--pf-accent-hover: #eaae67;
+	--pf-accent-soft: #3a2a18;
+	--pf-on-accent: #1a1613;
+	--pf-topbar: #1e1915;
+	color-scheme: dark;
+}
+
+.pf-app *,
+.pf-app *::before,
+.pf-app *::after {
+	box-sizing: border-box;
+}
+
+.pf-app .screen-reader-text {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.pf-app a:focus-visible,
+.pf-app button:focus-visible,
+.pf-app iframe:focus-visible {
+	outline: 2px solid var(--pf-accent-strong);
+	outline-offset: 2px;
+}
+
+/* Skip link: hidden until focused. */
+.pf-skip {
+	position: absolute;
+	top: 8px;
+	left: 8px;
+	z-index: 100;
+	padding: 10px 16px;
+	border-radius: var(--pf-radius);
+	background: var(--pf-accent);
+	color: var(--pf-on-accent);
+	font-weight: 600;
+	text-decoration: none;
+	transform: translateY(-160%);
+}
+
+.pf-skip:focus {
+	transform: none;
+}
+
+/* ---- Sidebar ---------------------------------------------------------- */
+
+.pf-sidebar {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	background: var(--pf-sidebar);
+	border-right: 1px solid var(--pf-border);
+}
+
+.pf-brand {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	height: var(--pf-topbar-height);
+	padding: 0 20px;
+	border-bottom: 1px solid var(--pf-border);
+}
+
+.pf-brand__mark {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 38px;
+	height: 38px;
+	border-radius: 50%;
+	border: 1px solid rgba(168, 100, 26, 0.45);
+	color: var(--pf-accent-strong);
+}
+
+.pf-brand__text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.pf-brand__name {
+	overflow: hidden;
+	font-family: var(--pf-font-display);
+	font-size: 18px;
+	line-height: 1.2;
+	letter-spacing: 0.01em;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.pf-brand__sub {
+	color: var(--pf-muted);
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+
+.pf-nav {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	padding: 16px 12px;
+}
+
+.pf-nav ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pf-nav li + li {
+	margin-top: 2px;
+}
+
+.pf-nav__link {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 44px;
+	padding: 10px 12px;
+	border-radius: var(--pf-radius);
+	color: var(--pf-muted);
+	font-weight: 500;
+	text-decoration: none;
+	transition: background-color var(--pf-ease), color var(--pf-ease);
+}
+
+.pf-nav__link:hover {
+	background: var(--pf-raise);
+	color: var(--pf-text);
+}
+
+.pf-nav__link[aria-current="page"] {
+	background: var(--pf-accent-soft);
+	color: var(--pf-text);
+}
+
+.pf-nav__link[aria-current="page"]::before {
+	content: "";
+	position: absolute;
+	top: 10px;
+	bottom: 10px;
+	left: 0;
+	width: 3px;
+	border-radius: 0 3px 3px 0;
+	background: var(--pf-accent);
+}
+
+.pf-nav__link[aria-current="page"] .pf-nav__icon {
+	color: var(--pf-accent-strong);
+}
+
+.pf-nav__icon {
+	flex: none;
+}
+
+.pf-nav__label {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.pf-nav__badge {
+	flex: none;
+	min-width: 22px;
+	padding: 1px 7px;
+	border-radius: 999px;
+	background: var(--pf-accent);
+	color: var(--pf-on-accent);
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 20px;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+}
+
+.pf-user {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 14px 20px;
+	border-top: 1px solid var(--pf-border);
+	color: var(--pf-muted);
+}
+
+.pf-user__avatar {
+	flex: none;
+	border-radius: 50%;
+}
+
+.pf-user__name {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+/* ---- Main area -------------------------------------------------------- */
+
+.pf-main {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+}
+
+.pf-topbar {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	flex: none;
+	height: var(--pf-topbar-height);
+	padding: 0 24px;
+	border-bottom: 1px solid var(--pf-border);
+	background: var(--pf-topbar);
+}
+
+.pf-topbar__title {
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+	overflow: hidden;
+	font-family: var(--pf-font-display);
+	font-size: 22px;
+	font-weight: 400;
+	line-height: 1.2;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.pf-icon-button {
+	display: none;
+	place-items: center;
+	flex: none;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 1px solid var(--pf-border);
+	border-radius: var(--pf-radius);
+	background: transparent;
+	color: var(--pf-text);
+	cursor: pointer;
+}
+
+.pf-icon-button:hover {
+	background: var(--pf-raise);
+}
+
+.pf-theme-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	flex: none;
+	min-height: 44px;
+	padding: 0 14px;
+	border: 1px solid var(--pf-border);
+	border-radius: var(--pf-radius);
+	background: transparent;
+	color: var(--pf-text);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background-color var(--pf-ease), border-color var(--pf-ease);
+}
+
+.pf-theme-toggle:hover {
+	background: var(--pf-raise);
+}
+
+.pf-theme-toggle__moon {
+	flex: none;
+	color: var(--pf-muted);
+}
+
+.pf-theme-toggle[aria-pressed="true"] .pf-theme-toggle__moon {
+	color: var(--pf-accent);
+}
+
+/* A small switch so the on/off state shows at a glance, not by colour alone:
+   the knob moves from left (off) to right (on). */
+.pf-theme-toggle__track {
+	position: relative;
+	flex: none;
+	width: 32px;
+	height: 18px;
+	border: 1px solid var(--pf-muted);
+	border-radius: 9px;
+	transition: background-color var(--pf-ease), border-color var(--pf-ease);
+}
+
+.pf-theme-toggle__track::after {
+	content: "";
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background: var(--pf-muted);
+	transition: transform var(--pf-ease), background-color var(--pf-ease);
+}
+
+.pf-theme-toggle[aria-pressed="true"] .pf-theme-toggle__track {
+	border-color: var(--pf-accent);
+	background: var(--pf-accent);
+}
+
+.pf-theme-toggle[aria-pressed="true"] .pf-theme-toggle__track::after {
+	transform: translateX(14px);
+	background: var(--pf-on-accent);
+}
+
+.pf-exit {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	flex: none;
+	min-height: 44px;
+	padding: 0 16px;
+	border: 1px solid rgba(168, 100, 26, 0.5);
+	border-radius: var(--pf-radius);
+	color: var(--pf-accent-strong);
+	font-weight: 600;
+	text-decoration: none;
+	transition: background-color var(--pf-ease), color var(--pf-ease), border-color var(--pf-ease);
+}
+
+.pf-exit:hover {
+	border-color: var(--pf-accent);
+	background: var(--pf-accent);
+	color: var(--pf-on-accent);
+}
+
+.pf-progress {
+	position: absolute;
+	top: var(--pf-topbar-height);
+	left: 0;
+	right: 0;
+	z-index: 2;
+	height: 2px;
+	overflow: hidden;
+	opacity: 0;
+	transition: opacity var(--pf-ease);
+}
+
+.pf-progress::after {
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	width: 35%;
+	background: var(--pf-accent);
+	animation: pf-progress 1.1s ease-in-out infinite;
+}
+
+.pf-is-loading .pf-progress {
+	opacity: 1;
+}
+
+@keyframes pf-progress {
+	from { transform: translateX(-100%); }
+	to { transform: translateX(300%); }
+}
+
+.pf-frame {
+	flex: 1;
+	width: 100%;
+	min-height: 0;
+	border: 0;
+	background: var(--pf-bg);
+}
+
+.pf-scrim {
+	display: none;
+}
+
+/* ---- Small screens: the sidebar becomes a drawer ---------------------- */
+
+@media (max-width: 900px) {
+	.pf-app {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.pf-sidebar {
+		position: fixed;
+		top: 0;
+		bottom: 0;
+		left: 0;
+		z-index: 20;
+		width: min(var(--pf-sidebar-width), 86vw);
+		transform: translateX(-100%);
+		transition: transform var(--pf-ease);
+		visibility: hidden;
+	}
+
+	.pf-menu-open .pf-sidebar {
+		transform: none;
+		visibility: visible;
+	}
+
+	.pf-scrim {
+		display: block;
+		position: fixed;
+		inset: 0;
+		z-index: 10;
+		background: rgba(43, 33, 25, 0.35);
+	}
+
+	.pf-scrim[hidden] {
+		display: none;
+	}
+
+	.pf-icon-button {
+		display: grid;
+	}
+
+	.pf-topbar {
+		gap: 12px;
+		padding: 0 12px;
+	}
+
+	.pf-topbar__title {
+		font-size: 19px;
+	}
+}
+
+@media (max-width: 520px) {
+	/* Keep Exit and the theme switch reachable without squeezing the title
+	   out; their names stay for screen readers. */
+	.pf-theme-toggle__label,
+	.pf-exit span {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+	}
+
+	.pf-exit {
+		width: 44px;
+		padding: 0;
+		justify-content: center;
+	}
+
+	.pf-theme-toggle {
+		padding: 0 10px;
+		gap: 8px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pf-app *,
+	.pf-app *::before,
+	.pf-app *::after {
+		transition: none !important;
+	}
+
+	.pf-progress::after {
+		width: 100%;
+		animation: none;
+		opacity: 0.6;
+	}
+}
+
+@media (forced-colors: active) {
+	.pf-theme-toggle__track::after {
+		forced-color-adjust: none;
+		background: ButtonText;
+	}
+
+	.pf-nav__link[aria-current="page"] {
+		outline: 2px solid CanvasText;
+	}
+}

@@ -1,0 +1,4359 @@
+/**
+ * ProjectsFile Restaurant Ordering admin design system.
+ *
+ * Scoped to `.projectsfile-wrap` so nothing leaks into the rest of wp-admin.
+ * Everything is driven by the tokens below: change the accent once and the
+ * whole product follows, including a white-label reseller build.
+ *
+ * @package ProjectsFile
+ */
+
+/* -------------------------------------------------------------------------
+ * Tokens
+ *
+ * On :root, not on .projectsfile-wrap. Custom properties inherit down the tree
+ * and nowhere else, and several parts of the product mount themselves on
+ * document.body, outside the wrapper: the edit drawer, the toast, and the
+ * meta boxes on the menu item screen. Scoped to the wrapper, every one of
+ * them resolved var(--df-surface) to nothing and rendered transparent.
+ *
+ * This stylesheet only loads on ProjectsFile Restaurant Ordering screens, so :root is as narrow as
+ * .projectsfile-wrap was in practice, and the shell styling below still belongs
+ * to the wrapper alone.
+ * ---------------------------------------------------------------------- */
+
+:root {
+	/* Warm neutrals rather than WordPress grey: this is hospitality
+	   software, and it should not feel like a spreadsheet. */
+	--df-bg: #f7f5f3;
+	--df-surface: #ffffff;
+	--df-surface-2: #fbfaf9;
+	--df-surface-3: #f2efec;
+	--df-border: #e5e0da;
+	--df-border-strong: #d4cec6;
+
+	--df-text: #1c1917;
+	--df-text-muted: #6d635c;
+	--df-text-subtle: #928a83;
+
+	--df-accent: #c8402f;
+	--df-accent-hover: #a83527;
+	--df-accent-soft: #fdf0ee;
+	--df-accent-border: #f3cec8;
+	--df-on-accent: #ffffff;
+
+	--df-success: #1f7a4d;
+	--df-success-soft: #e8f5ee;
+	--df-warning: #9a6212;
+	--df-warning-soft: #fdf3e2;
+	--df-danger: #b4271f;
+	--df-danger-soft: #fdeceb;
+	--df-info: #22557f;
+	--df-info-soft: #eaf2f9;
+
+	--df-radius-sm: 6px;
+	--df-radius: 10px;
+	--df-radius-lg: 16px;
+
+	--df-shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.06);
+	--df-shadow: 0 1px 3px rgba(28, 25, 23, 0.08), 0 8px 24px -12px rgba(28, 25, 23, 0.16);
+	--df-shadow-lg: 0 2px 6px rgba(28, 25, 23, 0.08), 0 24px 48px -24px rgba(28, 25, 23, 0.28);
+
+	--df-space-1: 4px;
+	--df-space-2: 8px;
+	--df-space-3: 12px;
+	--df-space-4: 16px;
+	--df-space-5: 24px;
+	--df-space-6: 32px;
+	--df-space-7: 48px;
+
+	--df-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	--df-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+	--df-transition: 140ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* The admin colour scheme is the honest signal for dark mode here: a user
+   who chose the "Midnight" scheme wants dark chrome, regardless of their OS. */
+@media (prefers-color-scheme: dark) {
+	:root {
+		--df-bg: #171513;
+		--df-surface: #211e1b;
+		--df-surface-2: #262320;
+		--df-surface-3: #2e2a26;
+		--df-border: #38332e;
+		--df-border-strong: #4a443d;
+
+		--df-text: #f5f2ef;
+		--df-text-muted: #b0a79f;
+		--df-text-subtle: #857c74;
+
+		--df-accent: #ec6a58;
+		--df-accent-hover: #f3806f;
+		--df-accent-soft: #2e1f1c;
+		--df-accent-border: #4d302a;
+
+		--df-success: #4cb37c;
+		--df-success-soft: #1a2b21;
+		--df-warning: #d99b3f;
+		--df-warning-soft: #2d2417;
+		--df-danger: #ef6b62;
+		--df-danger-soft: #2f1c1a;
+		--df-info: #5ea3d8;
+		--df-info-soft: #16232e;
+
+		--df-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+		--df-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+		--df-shadow-lg: 0 2px 6px rgba(0, 0, 0, 0.5), 0 24px 48px -24px rgba(0, 0, 0, 0.7);
+	}
+}
+
+/* -------------------------------------------------------------------------
+ * Shell
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-wrap {
+	margin: 0 0 0 -20px;
+	padding: 0 0 var(--df-space-7);
+	min-height: calc(100vh - 32px);
+	background: var(--df-bg);
+	color: var(--df-text);
+	font-family: var(--df-font);
+	font-size: 14px;
+	line-height: 1.55;
+	-webkit-font-smoothing: antialiased;
+}
+
+.projectsfile-wrap * {
+	box-sizing: border-box;
+}
+
+.projectsfile-wrap .projectsfile-page {
+	max-width: 1360px;
+	margin: 0 auto;
+	padding: var(--df-space-6) var(--df-space-5) 0;
+}
+
+/* WordPress prints its own notices at the top of every screen; keep them
+   inside our container so they do not float against the shell background. */
+.projectsfile-wrap > .notice,
+.projectsfile-wrap > .updated,
+.projectsfile-wrap > .error {
+	max-width: 1360px;
+	margin: var(--df-space-4) auto 0;
+}
+
+/* -------------------------------------------------------------------------
+ * Header
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-header {
+	background: var(--df-surface);
+	border-bottom: 1px solid var(--df-border);
+	padding: var(--df-space-5) var(--df-space-5) 0;
+}
+
+.projectsfile-header__bar {
+	max-width: 1360px;
+	margin: 0 auto;
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: var(--df-space-4);
+	flex-wrap: wrap;
+}
+
+.projectsfile-header__identity {
+	display: flex;
+	align-items: center;
+	gap: var(--df-space-3);
+	min-width: 0;
+}
+
+.projectsfile-header__mark {
+	display: grid;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	flex: 0 0 40px;
+	border-radius: var(--df-radius);
+	background: var(--df-accent-soft);
+	color: var(--df-accent);
+	border: 1px solid var(--df-accent-border);
+}
+
+.projectsfile-header__title {
+	margin: 0;
+	font-size: 21px;
+	font-weight: 650;
+	letter-spacing: -0.015em;
+	line-height: 1.25;
+	color: var(--df-text);
+	padding: 0;
+}
+
+.projectsfile-header__description {
+	margin: 2px 0 0;
+	color: var(--df-text-muted);
+	font-size: 13px;
+	max-width: 62ch;
+}
+
+.projectsfile-header__actions {
+	display: flex;
+	align-items: center;
+	gap: var(--df-space-2);
+	flex-wrap: wrap;
+}
+
+/* -------------------------------------------------------------------------
+ * Tabs
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-tabs {
+	max-width: 1360px;
+	margin: var(--df-space-5) auto 0;
+	display: flex;
+	gap: var(--df-space-1);
+	overflow-x: auto;
+	scrollbar-width: thin;
+}
+
+.projectsfile-tab {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: var(--df-space-2);
+	padding: var(--df-space-3) var(--df-space-3);
+	color: var(--df-text-muted);
+	text-decoration: none;
+	font-size: 13px;
+	font-weight: 550;
+	white-space: nowrap;
+	border-bottom: 2px solid transparent;
+	transition: color var(--df-transition), border-color var(--df-transition);
+}
+
+.projectsfile-tab:hover,
+.projectsfile-tab:focus {
+	color: var(--df-text);
+	box-shadow: none;
+}
+
+.projectsfile-tab.is-active {
+	color: var(--df-accent);
+	border-bottom-color: var(--df-accent);
+}
+
+.projectsfile-tab__count {
+	display: inline-grid;
+	place-items: center;
+	min-width: 20px;
+	height: 20px;
+	padding: 0 6px;
+	border-radius: 999px;
+	background: var(--df-surface-3);
+	color: var(--df-text-muted);
+	font-size: 11px;
+	font-weight: 650;
+	font-variant-numeric: tabular-nums;
+}
+
+.projectsfile-tab.is-active .projectsfile-tab__count {
+	background: var(--df-accent-soft);
+	color: var(--df-accent);
+}
+
+/* -------------------------------------------------------------------------
+ * Buttons
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-wrap .projectsfile-button,
+.projectsfile-drawer .projectsfile-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--df-space-2);
+	height: 34px;
+	padding: 0 var(--df-space-4);
+	border-radius: var(--df-radius-sm);
+	border: 1px solid transparent;
+	font-size: 13px;
+	font-weight: 550;
+	line-height: 1;
+	text-decoration: none;
+	cursor: pointer;
+	white-space: nowrap;
+	transition: background var(--df-transition), border-color var(--df-transition), color var(--df-transition);
+}
+
+.projectsfile-wrap .projectsfile-button:focus-visible,
+.projectsfile-drawer .projectsfile-button:focus-visible {
+	outline: 2px solid var(--df-accent);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+.projectsfile-wrap .projectsfile-button--primary,
+.projectsfile-drawer .projectsfile-button--primary {
+	background: var(--df-accent);
+	color: var(--df-on-accent);
+}
+
+.projectsfile-wrap .projectsfile-button--primary:hover,
+.projectsfile-drawer .projectsfile-button--primary:hover {
+	background: var(--df-accent-hover);
+	color: var(--df-on-accent);
+}
+
+.projectsfile-wrap .projectsfile-button--secondary,
+.projectsfile-drawer .projectsfile-button--secondary {
+	background: var(--df-surface);
+	border-color: var(--df-border-strong);
+	color: var(--df-text);
+}
+
+.projectsfile-wrap .projectsfile-button--secondary:hover,
+.projectsfile-drawer .projectsfile-button--secondary:hover {
+	background: var(--df-surface-3);
+	color: var(--df-text);
+}
+
+.projectsfile-wrap .projectsfile-button--ghost,
+.projectsfile-drawer .projectsfile-button--ghost {
+	background: transparent;
+	color: var(--df-text-muted);
+}
+
+.projectsfile-wrap .projectsfile-button--ghost:hover,
+.projectsfile-drawer .projectsfile-button--ghost:hover {
+	background: var(--df-surface-3);
+	color: var(--df-text);
+}
+
+.projectsfile-wrap .projectsfile-button--danger,
+.projectsfile-drawer .projectsfile-button--danger {
+	background: var(--df-danger);
+	color: #fff;
+}
+
+.projectsfile-wrap .projectsfile-button[disabled],
+.projectsfile-drawer .projectsfile-button[disabled],
+.projectsfile-wrap .projectsfile-button[aria-disabled="true"],
+.projectsfile-drawer .projectsfile-button[aria-disabled="true"] {
+	opacity: 0.55;
+	pointer-events: none;
+}
+
+/* -------------------------------------------------------------------------
+ * Badge (license state)
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 34px;
+	padding: 0 var(--df-space-3);
+	border-radius: 999px;
+	border: 1px solid var(--df-border-strong);
+	background: var(--df-surface);
+	color: var(--df-text-muted);
+	font-size: 12px;
+	font-weight: 650;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+	text-decoration: none;
+}
+
+.projectsfile-badge:hover {
+	color: var(--df-text);
+	box-shadow: none;
+}
+
+.projectsfile-badge__dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.projectsfile-badge--success { color: var(--df-success); border-color: color-mix(in srgb, var(--df-success) 35%, transparent); }
+.projectsfile-badge--warning { color: var(--df-warning); border-color: color-mix(in srgb, var(--df-warning) 35%, transparent); }
+.projectsfile-badge--danger  { color: var(--df-danger);  border-color: color-mix(in srgb, var(--df-danger) 35%, transparent); }
+
+/* -------------------------------------------------------------------------
+ * Cards
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-card {
+	background: var(--df-surface);
+	border: 1px solid var(--df-border);
+	border-radius: var(--df-radius-lg);
+	box-shadow: var(--df-shadow-sm);
+	margin-bottom: var(--df-space-5);
+	overflow: hidden;
+}
+
+.projectsfile-card__header {
+	padding: var(--df-space-4) var(--df-space-5);
+	border-bottom: 1px solid var(--df-border);
+	background: var(--df-surface-2);
+}
+
+.projectsfile-card__title {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 650;
+	letter-spacing: -0.01em;
+	color: var(--df-text);
+}
+
+.projectsfile-card__subtitle {
+	margin: 2px 0 0;
+	font-size: 13px;
+	color: var(--df-text-muted);
+}
+
+.projectsfile-card__body {
+	padding: var(--df-space-5);
+}
+
+.projectsfile-card__body--flush {
+	padding: 0;
+}
+
+/* -------------------------------------------------------------------------
+ * Grids
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-grid {
+	display: grid;
+	gap: var(--df-space-4);
+	margin-bottom: var(--df-space-5);
+}
+
+.projectsfile-grid--stats {
+	grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+
+.projectsfile-grid--halves {
+	grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+}
+
+.projectsfile-grid--thirds {
+	grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+/* -------------------------------------------------------------------------
+ * Stats
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-stat {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: var(--df-space-4) var(--df-space-5);
+	background: var(--df-surface);
+	border: 1px solid var(--df-border);
+	border-radius: var(--df-radius-lg);
+	box-shadow: var(--df-shadow-sm);
+	position: relative;
+	overflow: hidden;
+}
+
+/* A hairline of tone colour rather than a full coloured card: the number
+   stays the loudest thing in the tile, which is the point of a stat. */
+.projectsfile-stat::before {
+	content: "";
+	position: absolute;
+	inset: 0 auto 0 0;
+	width: 3px;
+	background: var(--df-border-strong);
+}
+
+.projectsfile-stat--success::before { background: var(--df-success); }
+.projectsfile-stat--warning::before { background: var(--df-warning); }
+.projectsfile-stat--danger::before  { background: var(--df-danger); }
+.projectsfile-stat--info::before    { background: var(--df-info); }
+
+.projectsfile-stat__label {
+	font-size: 12px;
+	font-weight: 550;
+	color: var(--df-text-muted);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.projectsfile-stat__value {
+	font-size: 26px;
+	font-weight: 650;
+	letter-spacing: -0.02em;
+	color: var(--df-text);
+	font-variant-numeric: tabular-nums;
+	line-height: 1.2;
+}
+
+.projectsfile-stat__delta {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--df-text-muted);
+}
+
+.projectsfile-stat__hint {
+	font-size: 12px;
+	color: var(--df-text-subtle);
+}
+
+/* -------------------------------------------------------------------------
+ * Pills
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 3px 9px;
+	border-radius: 999px;
+	font-size: 11.5px;
+	font-weight: 650;
+	letter-spacing: 0.01em;
+	line-height: 1.5;
+	white-space: nowrap;
+	background: var(--df-surface-3);
+	color: var(--df-text-muted);
+}
+
+.projectsfile-pill--success { background: var(--df-success-soft); color: var(--df-success); }
+.projectsfile-pill--warning { background: var(--df-warning-soft); color: var(--df-warning); }
+.projectsfile-pill--danger  { background: var(--df-danger-soft);  color: var(--df-danger); }
+.projectsfile-pill--info    { background: var(--df-info-soft);    color: var(--df-info); }
+
+/* -------------------------------------------------------------------------
+ * Loading
+ *
+ * Every screen that fetches its own content shows the shape of what is
+ * coming rather than the word "Loading". A skeleton that matches the layout
+ * about to replace it makes the wait feel shorter than a spinner does, and
+ * it stops the page jumping when the real content lands.
+ *
+ * One shimmer, defined once. A product with three different loading
+ * animations reads as three different products.
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-skeleton {
+	display: block;
+	border-radius: var(--df-radius-sm);
+	background:
+		linear-gradient(
+			90deg,
+			var(--df-surface-3) 25%,
+			var(--df-surface-2) 37%,
+			var(--df-surface-3) 63%
+		);
+	background-size: 400% 100%;
+	animation: projectsfile-shimmer 1.4s ease infinite;
+}
+
+@keyframes projectsfile-shimmer {
+	from { background-position: 100% 50%; }
+	to   { background-position: 0 50%; }
+}
+
+.projectsfile-skeleton--text   { height: 11px; }
+.projectsfile-skeleton--strong { height: 13px; }
+.projectsfile-skeleton--title  { height: 16px; width: 38%; }
+.projectsfile-skeleton--pill   { height: 20px; width: 76px; border-radius: 999px; }
+.projectsfile-skeleton--block  { min-height: 84px; border-radius: var(--df-radius); }
+.projectsfile-skeleton--stat   { height: 96px; border-radius: var(--df-radius-lg); }
+.projectsfile-skeleton--ticket { height: 210px; border-radius: var(--df-radius-lg); }
+
+/* Widths that vary a little, so a column of bars does not read as a table
+   of identical placeholders. */
+.projectsfile-skeleton--w90 { width: 90%; }
+.projectsfile-skeleton--w70 { width: 70%; }
+.projectsfile-skeleton--w55 { width: 55%; }
+.projectsfile-skeleton--w40 { width: 40%; }
+
+/* The wrapper carries the announcement, so assistive technology says
+   "loading" once rather than reading out a wall of empty boxes. */
+.projectsfile-loading {
+	display: block;
+}
+
+.projectsfile-loading__rows {
+	display: flex;
+	flex-direction: column;
+}
+
+/* A row of bars shaped like a table row. Later rows fade, which reads as
+   content continuing below the fold rather than as a fixed-height block. */
+.projectsfile-loading__row {
+	display: grid;
+	grid-template-columns: minmax(0, 2.4fr) repeat(3, minmax(0, 1fr));
+	align-items: center;
+	gap: var(--df-space-4);
+	padding: var(--df-space-4) var(--df-space-5);
+	border-bottom: 1px solid var(--df-border);
+}
+
+.projectsfile-loading__row:last-child {
+	border-bottom: 0;
+}
+
+.projectsfile-loading__row:nth-child(n + 4) { opacity: 0.7; }
+.projectsfile-loading__row:nth-child(n + 6) { opacity: 0.45; }
+.projectsfile-loading__row:nth-child(n + 8) { opacity: 0.25; }
+
+.projectsfile-loading__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--df-space-4);
+	padding: var(--df-space-4) var(--df-space-5);
+	border-bottom: 1px solid var(--df-border);
+	background: var(--df-surface-2);
+}
+
+.projectsfile-loading__grid {
+	display: grid;
+	gap: var(--df-space-4);
+	grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+	margin-bottom: var(--df-space-5);
+}
+
+.projectsfile-loading__board {
+	display: grid;
+	gap: var(--df-space-4);
+	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.projectsfile-loading__tiles {
+	display: grid;
+	gap: var(--df-space-2);
+	grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+}
+
+/* A stacked pair of bars, for a card body that will hold prose. */
+.projectsfile-loading__lines {
+	display: flex;
+	flex-direction: column;
+	gap: var(--df-space-3);
+	padding: var(--df-space-5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.projectsfile-skeleton {
+		animation: none;
+	}
+}
+
+/* -------------------------------------------------------------------------
+ * Page entry
+ *
+ * A short settle on first paint. Long enough to feel deliberate, short
+ * enough that nobody waiting on an order notices it.
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-wrap .projectsfile-page {
+	animation: projectsfile-page-in 260ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+@keyframes projectsfile-page-in {
+	from {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.projectsfile-wrap .projectsfile-page {
+		animation: none;
+	}
+}
+
+/* -------------------------------------------------------------------------
+ * Tables
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-table-wrap {
+	overflow-x: auto;
+}
+
+.projectsfile-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 13px;
+}
+
+.projectsfile-table th {
+	text-align: left;
+	padding: var(--df-space-3) var(--df-space-4);
+	background: var(--df-surface-2);
+	border-bottom: 1px solid var(--df-border);
+	color: var(--df-text-muted);
+	font-weight: 600;
+	font-size: 11.5px;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	white-space: nowrap;
+}
+
+.projectsfile-table td {
+	padding: var(--df-space-3) var(--df-space-4);
+	border-bottom: 1px solid var(--df-border);
+	vertical-align: middle;
+	color: var(--df-text);
+}
+
+.projectsfile-table tbody tr:last-child td {
+	border-bottom: none;
+}
+
+.projectsfile-table tbody tr:hover td {
+	background: var(--df-surface-2);
+}
+
+.projectsfile-table__numeric {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.projectsfile-table__primary {
+	font-weight: 600;
+	color: var(--df-text);
+	text-decoration: none;
+}
+
+.projectsfile-table__primary:hover {
+	color: var(--df-accent);
+}
+
+.projectsfile-table__meta {
+	display: block;
+	font-size: 12px;
+	color: var(--df-text-subtle);
+}
+
+/* -------------------------------------------------------------------------
+ * Fields
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-field {
+	display: grid;
+	grid-template-columns: minmax(200px, 300px) minmax(0, 1fr);
+	gap: var(--df-space-5);
+	padding: var(--df-space-4) 0;
+	border-bottom: 1px solid var(--df-border);
+	align-items: start;
+}
+
+.projectsfile-field:last-child {
+	border-bottom: none;
+	padding-bottom: 0;
+}
+
+.projectsfile-field:first-child {
+	padding-top: 0;
+}
+
+.projectsfile-field__label label,
+.projectsfile-field__label-text {
+	font-weight: 600;
+	color: var(--df-text);
+	font-size: 13px;
+	display: block;
+}
+
+.projectsfile-field__description {
+	margin: var(--df-space-1) 0 0;
+	font-size: 12.5px;
+	color: var(--df-text-muted);
+	line-height: 1.5;
+}
+
+.projectsfile-wrap .projectsfile-field__control input[type="text"],
+.projectsfile-wrap .projectsfile-field__control input[type="email"],
+.projectsfile-wrap .projectsfile-field__control input[type="url"],
+.projectsfile-wrap .projectsfile-field__control input[type="number"],
+.projectsfile-wrap .projectsfile-field__control input[type="password"],
+.projectsfile-wrap .projectsfile-field__control input[type="time"],
+.projectsfile-wrap .projectsfile-field__control input[type="date"],
+.projectsfile-wrap .projectsfile-field__control select,
+.projectsfile-wrap .projectsfile-field__control textarea {
+	width: 100%;
+	max-width: 480px;
+	min-height: 34px;
+	padding: 6px 10px;
+	border: 1px solid var(--df-border-strong);
+	border-radius: var(--df-radius-sm);
+	background: var(--df-surface);
+	color: var(--df-text);
+	font-size: 13px;
+	font-family: inherit;
+	box-shadow: none;
+	transition: border-color var(--df-transition), box-shadow var(--df-transition);
+}
+
+.projectsfile-wrap .projectsfile-field__control input:focus,
+.projectsfile-wrap .projectsfile-field__control select:focus,
+.projectsfile-wrap .projectsfile-field__control textarea:focus {
+	border-color: var(--df-accent);
+	box-shadow: 0 0 0 3px var(--df-accent-soft);
+	outline: none;
+}
+
+.projectsfile-field__control textarea {
+	min-height: 92px;
+	resize: vertical;
+}
+
+.projectsfile-field__hint {
+	margin: var(--df-space-2) 0 0;
+	font-size: 12px;
+	color: var(--df-text-subtle);
+}
+
+/* Checkbox and radio stacks */
+.projectsfile-choices {
+	display: flex;
+	flex-direction: column;
+	gap: var(--df-space-2);
+}
+
+.projectsfile-choice {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--df-space-2);
+	font-size: 13px;
+	color: var(--df-text);
+}
+
+.projectsfile-choice input {
+	margin-top: 2px;
+}
+
+/* -------------------------------------------------------------------------
+ * Notices
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-notice {
+	padding: var(--df-space-3) var(--df-space-4);
+	border-radius: var(--df-radius);
+	border: 1px solid var(--df-border);
+	background: var(--df-surface-2);
+	color: var(--df-text);
+	font-size: 13px;
+	margin-bottom: var(--df-space-4);
+	line-height: 1.55;
+}
+
+.projectsfile-notice a {
+	color: inherit;
+	font-weight: 600;
+}
+
+.projectsfile-notice--info    { background: var(--df-info-soft);    border-color: color-mix(in srgb, var(--df-info) 25%, transparent);    color: var(--df-info); }
+.projectsfile-notice--success { background: var(--df-success-soft); border-color: color-mix(in srgb, var(--df-success) 25%, transparent); color: var(--df-success); }
+.projectsfile-notice--warning { background: var(--df-warning-soft); border-color: color-mix(in srgb, var(--df-warning) 25%, transparent); color: var(--df-warning); }
+.projectsfile-notice--danger  { background: var(--df-danger-soft);  border-color: color-mix(in srgb, var(--df-danger) 25%, transparent);  color: var(--df-danger); }
+
+/* -------------------------------------------------------------------------
+ * Empty state
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	padding: var(--df-space-7) var(--df-space-5);
+	color: var(--df-text-muted);
+}
+
+.projectsfile-empty__icon {
+	color: var(--df-text-subtle);
+	margin-bottom: var(--df-space-3);
+	opacity: 0.7;
+}
+
+.projectsfile-empty__title {
+	margin: 0 0 var(--df-space-1);
+	font-size: 15px;
+	font-weight: 650;
+	color: var(--df-text);
+}
+
+.projectsfile-empty__message {
+	margin: 0 0 var(--df-space-4);
+	max-width: 46ch;
+	font-size: 13px;
+}
+
+/* -------------------------------------------------------------------------
+ * Pro lock
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-lock {
+	position: relative;
+	padding: var(--df-space-6);
+	border-radius: var(--df-radius-lg);
+	border: 1px dashed var(--df-accent-border);
+	background:
+		radial-gradient(120% 100% at 100% 0%, var(--df-accent-soft) 0%, transparent 60%),
+		var(--df-surface);
+	text-align: center;
+}
+
+.projectsfile-lock__badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 10px;
+	border-radius: 999px;
+	background: var(--df-accent);
+	color: var(--df-on-accent);
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	margin-bottom: var(--df-space-3);
+}
+
+.projectsfile-lock__title {
+	margin: 0 0 var(--df-space-3);
+	font-size: 17px;
+	font-weight: 650;
+	letter-spacing: -0.015em;
+	color: var(--df-text);
+}
+
+.projectsfile-lock__list {
+	list-style: none;
+	margin: 0 auto var(--df-space-5);
+	padding: 0;
+	max-width: 520px;
+	display: grid;
+	gap: var(--df-space-2);
+	text-align: left;
+}
+
+.projectsfile-lock__list li {
+	position: relative;
+	padding-left: 24px;
+	font-size: 13px;
+	color: var(--df-text-muted);
+}
+
+.projectsfile-lock__list li::before {
+	content: "";
+	position: absolute;
+	left: 4px;
+	top: 7px;
+	width: 6px;
+	height: 10px;
+	border: solid var(--df-accent);
+	border-width: 0 2px 2px 0;
+	transform: rotate(42deg);
+}
+
+.projectsfile-lock__actions {
+	display: flex;
+	gap: var(--df-space-2);
+	justify-content: center;
+	flex-wrap: wrap;
+}
+
+/* -------------------------------------------------------------------------
+ * Kitchen display
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-kds {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+	gap: var(--df-space-4);
+}
+
+.projectsfile-ticket {
+	display: flex;
+	flex-direction: column;
+	background: var(--df-surface);
+	border: 1px solid var(--df-border);
+	border-radius: var(--df-radius-lg);
+	box-shadow: var(--df-shadow-sm);
+	overflow: hidden;
+	/* Kitchens read these from two metres away under heat lamps. */
+	font-size: 15px;
+}
+
+.projectsfile-ticket__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--df-space-2);
+	padding: var(--df-space-3) var(--df-space-4);
+	background: var(--df-surface-2);
+	border-bottom: 1px solid var(--df-border);
+}
+
+.projectsfile-ticket__number {
+	font-weight: 700;
+	font-size: 17px;
+	letter-spacing: -0.01em;
+}
+
+.projectsfile-ticket__timer {
+	font-variant-numeric: tabular-nums;
+	font-weight: 650;
+	font-size: 15px;
+	color: var(--df-text-muted);
+}
+
+/* Age drives the whole board: a ticket that is late has to be impossible
+   to miss without anyone reading a word. */
+.projectsfile-ticket--warn { border-color: var(--df-warning); }
+.projectsfile-ticket--warn .projectsfile-ticket__timer { color: var(--df-warning); }
+.projectsfile-ticket--late { border-color: var(--df-danger); box-shadow: 0 0 0 3px var(--df-danger-soft); }
+.projectsfile-ticket--late .projectsfile-ticket__timer { color: var(--df-danger); }
+
+@keyframes projectsfile-pulse {
+	0%, 100% { box-shadow: 0 0 0 3px var(--df-danger-soft); }
+	50%      { box-shadow: 0 0 0 7px var(--df-danger-soft); }
+}
+
+.projectsfile-ticket--late {
+	animation: projectsfile-pulse 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.projectsfile-ticket--late { animation: none; }
+}
+
+.projectsfile-ticket__body {
+	padding: var(--df-space-3) var(--df-space-4);
+	flex: 1;
+}
+
+.projectsfile-ticket__line {
+	display: flex;
+	gap: var(--df-space-3);
+	padding: var(--df-space-2) 0;
+	border-bottom: 1px dashed var(--df-border);
+}
+
+.projectsfile-ticket__line:last-child {
+	border-bottom: none;
+}
+
+.projectsfile-ticket__qty {
+	flex: 0 0 auto;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: var(--df-accent);
+	min-width: 26px;
+}
+
+.projectsfile-ticket__name {
+	font-weight: 600;
+}
+
+.projectsfile-ticket__mods {
+	display: block;
+	font-size: 13px;
+	color: var(--df-text-muted);
+	margin-top: 2px;
+}
+
+.projectsfile-ticket__note {
+	display: block;
+	margin-top: 4px;
+	padding: 4px 8px;
+	border-radius: var(--df-radius-sm);
+	background: var(--df-warning-soft);
+	color: var(--df-warning);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.projectsfile-ticket__foot {
+	display: flex;
+	gap: var(--df-space-2);
+	padding: var(--df-space-3) var(--df-space-4);
+	border-top: 1px solid var(--df-border);
+	background: var(--df-surface-2);
+}
+
+.projectsfile-ticket__foot .projectsfile-button {
+	flex: 1;
+	height: 40px;
+}
+
+/* -------------------------------------------------------------------------
+ * Code and diagnostics
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-code {
+	display: block;
+	padding: var(--df-space-3) var(--df-space-4);
+	border-radius: var(--df-radius);
+	background: var(--df-surface-3);
+	border: 1px solid var(--df-border);
+	color: var(--df-text);
+	font-family: var(--df-font-mono);
+	font-size: 12px;
+	line-height: 1.6;
+	white-space: pre-wrap;
+	word-break: break-word;
+	max-height: 320px;
+	overflow: auto;
+}
+
+.projectsfile-kv {
+	display: grid;
+	grid-template-columns: minmax(140px, auto) 1fr;
+	gap: var(--df-space-2) var(--df-space-4);
+	font-size: 13px;
+}
+
+.projectsfile-kv dt {
+	color: var(--df-text-muted);
+	font-weight: 550;
+}
+
+.projectsfile-kv dd {
+	margin: 0;
+	color: var(--df-text);
+	font-variant-numeric: tabular-nums;
+}
+
+/* -------------------------------------------------------------------------
+ * Module list
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-module {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: var(--df-space-4);
+	padding: var(--df-space-4) var(--df-space-5);
+	border-bottom: 1px solid var(--df-border);
+}
+
+.projectsfile-module:last-child {
+	border-bottom: none;
+}
+
+.projectsfile-module__name {
+	margin: 0 0 2px;
+	font-size: 14px;
+	font-weight: 650;
+	display: flex;
+	align-items: center;
+	gap: var(--df-space-2);
+}
+
+.projectsfile-module__description {
+	margin: 0;
+	font-size: 13px;
+	color: var(--df-text-muted);
+	max-width: 70ch;
+}
+
+.projectsfile-module__control {
+	flex: 0 0 auto;
+}
+
+/* Toggle */
+.projectsfile-toggle {
+	position: relative;
+	display: inline-block;
+	width: 42px;
+	height: 24px;
+	flex: 0 0 42px;
+}
+
+.projectsfile-toggle input {
+	position: absolute;
+	opacity: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	cursor: pointer;
+}
+
+.projectsfile-toggle__track {
+	position: absolute;
+	inset: 0;
+	border-radius: 999px;
+	background: var(--df-border-strong);
+	transition: background var(--df-transition);
+	pointer-events: none;
+}
+
+.projectsfile-toggle__track::after {
+	content: "";
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: var(--df-shadow-sm);
+	transition: transform var(--df-transition);
+}
+
+.projectsfile-toggle input:checked + .projectsfile-toggle__track {
+	background: var(--df-accent);
+}
+
+.projectsfile-toggle input:checked + .projectsfile-toggle__track::after {
+	transform: translateX(18px);
+}
+
+.projectsfile-toggle input:focus-visible + .projectsfile-toggle__track {
+	outline: 2px solid var(--df-accent);
+	outline-offset: 2px;
+}
+
+.projectsfile-toggle input:disabled + .projectsfile-toggle__track {
+	opacity: 0.45;
+}
+
+/* -------------------------------------------------------------------------
+ * Utilities
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-stack   { display: flex; flex-direction: column; gap: var(--df-space-3); }
+.projectsfile-row     { display: flex; align-items: center; gap: var(--df-space-2); flex-wrap: wrap; }
+.projectsfile-row--end{ justify-content: flex-end; }
+.projectsfile-muted   { color: var(--df-text-muted); }
+.projectsfile-subtle  { color: var(--df-text-subtle); font-size: 12.5px; }
+.projectsfile-mono    { font-family: var(--df-font-mono); font-size: 12.5px; }
+.projectsfile-nowrap  { white-space: nowrap; }
+.projectsfile-mt-4    { margin-top: var(--df-space-4); }
+.projectsfile-mb-0    { margin-bottom: 0; }
+
+.projectsfile-sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* -------------------------------------------------------------------------
+ * Responsive
+ * ---------------------------------------------------------------------- */
+
+@media (max-width: 782px) {
+	.projectsfile-wrap {
+		margin-left: -10px;
+	}
+
+	.projectsfile-wrap .projectsfile-page {
+		padding: var(--df-space-4) var(--df-space-3) 0;
+	}
+
+	.projectsfile-header {
+		padding: var(--df-space-4) var(--df-space-3) 0;
+	}
+
+	.projectsfile-field {
+		grid-template-columns: 1fr;
+		gap: var(--df-space-2);
+	}
+
+	.projectsfile-card__body {
+		padding: var(--df-space-4);
+	}
+
+	.projectsfile-module {
+		flex-direction: column;
+	}
+}
+
+/* -------------------------------------------------------------------------
+ * Quantity stepper
+ *
+ * Shared by the till and anywhere else a count is nudged up and down. The
+ * storefront has its own copy; the admin needs one too, or wp-admin's default
+ * button chrome shows through and the stepper reads as two grey boxes.
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-wrap .projectsfile-qty {
+	display: inline-flex;
+	align-items: stretch;
+	border: 1px solid var(--df-border-strong);
+	border-radius: var(--df-radius-sm);
+	background: var(--df-surface);
+	overflow: hidden;
+}
+
+.projectsfile-wrap .projectsfile-qty button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 32px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--df-text);
+	font-size: 16px;
+	line-height: 1;
+	cursor: pointer;
+	transition: background var(--df-transition);
+}
+
+.projectsfile-wrap .projectsfile-qty button:hover {
+	background: var(--df-surface-3);
+}
+
+.projectsfile-wrap .projectsfile-qty button:focus-visible {
+	outline: 2px solid var(--df-accent);
+	outline-offset: -2px;
+}
+
+.projectsfile-wrap .projectsfile-qty output {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 30px;
+	padding: 0 2px;
+	border-left: 1px solid var(--df-border);
+	border-right: 1px solid var(--df-border);
+	font-size: 13px;
+	font-weight: 650;
+	font-variant-numeric: tabular-nums;
+}
+
+.projectsfile-wrap .projectsfile-qty--sm button {
+	width: 30px;
+	height: 28px;
+	font-size: 15px;
+}
+
+/* -------------------------------------------------------------------------
+ * Segmented control
+ *
+ * Radio buttons that read as one control. For a choice that is short and
+ * mutually exclusive: a dropdown would hide two of the three options behind
+ * a tap, and taps are what this product is trying to save.
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-segmented {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: 1fr;
+	gap: 2px;
+	padding: 2px;
+	border: 1px solid var(--df-border);
+	border-radius: var(--df-radius-sm);
+	background: var(--df-surface-3);
+}
+
+.projectsfile-segmented__option {
+	position: relative;
+	display: flex;
+}
+
+.projectsfile-wrap .projectsfile-segmented__option input {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.projectsfile-segmented__option span {
+	flex: 1;
+	padding: 6px 4px;
+	border-radius: 4px;
+	text-align: center;
+	font-size: 12.5px;
+	font-weight: 550;
+	color: var(--df-text-muted);
+	user-select: none;
+	transition: background var(--df-transition), color var(--df-transition);
+}
+
+.projectsfile-segmented__option input:checked + span {
+	background: var(--df-surface);
+	color: var(--df-text);
+	box-shadow: var(--df-shadow-sm);
+}
+
+.projectsfile-segmented__option input:focus-visible + span {
+	outline: 2px solid var(--df-accent);
+	outline-offset: 1px;
+}
+
+/* -------------------------------------------------------------------------
+ * The till
+ *
+ * Two panes, sized for a touchscreen behind a counter. Buttons are large
+ * because the person using this is moving fast and not looking closely, and
+ * the ticket never scrolls out of view: it is the part of the screen that
+ * has to be right.
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-till {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 380px;
+	gap: var(--df-space-4);
+	align-items: start;
+}
+
+/* ---- Left pane: the menu ---- */
+
+.projectsfile-till__menu {
+	min-width: 0;
+}
+
+.projectsfile-till__toolbar {
+	display: flex;
+	align-items: center;
+	gap: var(--df-space-3);
+	margin-bottom: var(--df-space-3);
+}
+
+.projectsfile-till__search {
+	position: relative;
+	flex: 1;
+	min-width: 0;
+}
+
+.projectsfile-till__search-icon {
+	position: absolute;
+	left: 14px;
+	top: 50%;
+	display: flex;
+	transform: translateY(-50%);
+	color: var(--df-text-subtle);
+	pointer-events: none;
+}
+
+.projectsfile-wrap .projectsfile-till__search input[type="search"] {
+	width: 100%;
+	height: 46px;
+	margin: 0;
+	padding: 0 var(--df-space-4) 0 42px;
+	border: 1px solid var(--df-border-strong);
+	border-radius: var(--df-radius);
+	background: var(--df-surface);
+	color: var(--df-text);
+	font-size: 15px;
+	box-shadow: none;
+	transition: border-color var(--df-transition), box-shadow var(--df-transition);
+}
+
+.projectsfile-wrap .projectsfile-till__search input[type="search"]:focus {
+	border-color: var(--df-accent);
+	box-shadow: 0 0 0 3px var(--df-accent-soft);
+	outline: none;
+}
+
+.projectsfile-till__hint {
+	flex: 0 0 auto;
+	margin: 0;
+	font-size: 12.5px;
+	color: var(--df-text-subtle);
+	font-variant-numeric: tabular-nums;
+}
+
+/* ---- Category filters ---- */
+
+.projectsfile-till__filters {
+	display: flex;
+	gap: var(--df-space-2);
+	margin-bottom: var(--df-space-3);
+	padding-bottom: var(--df-space-1);
+	overflow-x: auto;
+	scrollbar-width: thin;
+}
+
+.projectsfile-till__filters[hidden] {
+	display: none;
+}
+
+.projectsfile-till__filter {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	flex: 0 0 auto;
+	height: 32px;
+	padding: 0 var(--df-space-3);
+	border: 1px solid var(--df-border);
+	border-radius: 999px;
+	background: var(--df-surface);
+	color: var(--df-text-muted);
+	font: inherit;
+	font-size: 12.5px;
+	font-weight: 550;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background var(--df-transition), border-color var(--df-transition), color var(--df-transition);
+}
+
+.projectsfile-till__filter:hover {
+	border-color: var(--df-border-strong);
+	color: var(--df-text);
+}
+
+.projectsfile-till__filter.is-active {
+	background: var(--df-accent);
+	border-color: var(--df-accent);
+	color: var(--df-on-accent);
+}
+
+.projectsfile-till__filter-count {
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+	opacity: 0.7;
+}
+
+/* ---- The item grid ---- */
+
+.projectsfile-till__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+	gap: var(--df-space-2);
+}
+
+.projectsfile-till__grid.is-empty {
+	display: block;
+}
+
+.projectsfile-till__item {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: var(--df-space-2);
+	min-height: 84px;
+	padding: var(--df-space-3);
+	border: 1px solid var(--df-border);
+	border-radius: var(--df-radius);
+	background: var(--df-surface);
+	color: var(--df-text);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+	transition: border-color var(--df-transition), box-shadow var(--df-transition), transform var(--df-transition);
+}
+
+.projectsfile-till__item:hover {
+	border-color: var(--df-accent);
+	box-shadow: var(--df-shadow-sm);
+	transform: translateY(-1px);
+}
+
+.projectsfile-till__item:focus-visible {
+	outline: 2px solid var(--df-accent);
+	outline-offset: 2px;
+}
+
+.projectsfile-till__item:active {
+	transform: scale(0.985);
+}
+
+.projectsfile-till__item.is-on-ticket {
+	border-color: var(--df-accent);
+	background: var(--df-accent-soft);
+}
+
+.projectsfile-till__item.is-unavailable {
+	opacity: 0.5;
+	cursor: not-allowed;
+	background: var(--df-surface-2);
+}
+
+.projectsfile-till__item.is-unavailable:hover {
+	border-color: var(--df-border);
+	box-shadow: none;
+	transform: none;
+}
+
+.projectsfile-till__item-name {
+	font-weight: 600;
+	font-size: 13.5px;
+	line-height: 1.35;
+}
+
+.projectsfile-till__item-foot {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--df-space-2);
+}
+
+.projectsfile-till__item-price {
+	font-size: 13px;
+	font-weight: 550;
+	color: var(--df-text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.projectsfile-till__item-flag {
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--df-danger);
+}
+
+.projectsfile-till__item-badge {
+	position: absolute;
+	top: -7px;
+	right: -7px;
+	min-width: 22px;
+	height: 22px;
+	padding: 0 5px;
+	border-radius: 999px;
+	background: var(--df-accent);
+	color: var(--df-on-accent);
+	font-size: 11.5px;
+	font-weight: 700;
+	line-height: 22px;
+	text-align: center;
+	box-shadow: var(--df-shadow-sm);
+}
+
+.projectsfile-till__state {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	padding: var(--df-space-7) var(--df-space-5);
+	border: 1px dashed var(--df-border-strong);
+	border-radius: var(--df-radius-lg);
+	background: var(--df-surface-2);
+}
+
+.projectsfile-till__state h3 {
+	margin: 0 0 var(--df-space-1);
+	font-size: 15px;
+	font-weight: 650;
+	color: var(--df-text);
+}
+
+.projectsfile-till__state p {
+	margin: 0 0 var(--df-space-4);
+	max-width: 44ch;
+	font-size: 13px;
+	color: var(--df-text-muted);
+}
+
+/* ---- Right pane: the ticket ---- */
+
+.projectsfile-till__ticket {
+	position: sticky;
+	top: var(--df-space-5);
+	display: flex;
+	flex-direction: column;
+	max-height: calc(100vh - 96px);
+	background: var(--df-surface);
+	border: 1px solid var(--df-border);
+	border-radius: var(--df-radius-lg);
+	box-shadow: var(--df-shadow);
+	overflow: hidden;
+}
+
+.projectsfile-till__head {
+	display: flex;
+	align-items: center;
+	gap: var(--df-space-2);
+	padding: var(--df-space-3) var(--df-space-4);
+	border-bottom: 1px solid var(--df-border);
+}
+
+.projectsfile-till__head-title {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 650;
+}
+
+.projectsfile-till__head-count {
+	font-size: 12.5px;
+	color: var(--df-text-subtle);
+	font-variant-numeric: tabular-nums;
+}
+
+.projectsfile-till__head-count[hidden] {
+	display: none;
+}
+
+.projectsfile-till__clear {
+	margin-left: auto;
+	padding: 4px 8px;
+	border: 0;
+	border-radius: var(--df-radius-sm);
+	background: transparent;
+	color: var(--df-text-muted);
+	font: inherit;
+	font-size: 12.5px;
+	font-weight: 550;
+	cursor: pointer;
+}
+
+.projectsfile-till__clear:hover:not([disabled]) {
+	background: var(--df-danger-soft);
+	color: var(--df-danger);
+}
+
+.projectsfile-till__clear[disabled] {
+	opacity: 0.4;
+	cursor: default;
+}
+
+.projectsfile-till__lines {
+	flex: 1 1 auto;
+	min-height: 96px;
+	padding: 0 var(--df-space-4);
+	overflow-y: auto;
+}
+
+.projectsfile-till__blank {
+	margin: 0;
+	padding: var(--df-space-5) 0;
+	text-align: center;
+	font-size: 13px;
+	color: var(--df-text-subtle);
+}
+
+.projectsfile-till__line {
+	padding: var(--df-space-3) 0;
+	border-bottom: 1px solid var(--df-border);
+}
+
+.projectsfile-till__line:last-child {
+	border-bottom: 0;
+}
+
+.projectsfile-till__line.is-bumped {
+	animation: projectsfile-bump 320ms ease;
+}
+
+@keyframes projectsfile-bump {
+	from { background: var(--df-accent-soft); }
+	to   { background: transparent; }
+}
+
+.projectsfile-till__line-top {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--df-space-2);
+}
+
+.projectsfile-till__line-name {
+	font-size: 13.5px;
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.projectsfile-till__line-total {
+	font-size: 13.5px;
+	font-weight: 650;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.projectsfile-till__line-controls {
+	display: flex;
+	align-items: center;
+	gap: var(--df-space-2);
+	margin-top: var(--df-space-2);
+}
+
+.projectsfile-till__line-unit {
+	flex: 1;
+	font-size: 12px;
+	color: var(--df-text-subtle);
+	font-variant-numeric: tabular-nums;
+}
+
+.projectsfile-till__line-remove {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--df-radius-sm);
+	background: transparent;
+	color: var(--df-text-subtle);
+	cursor: pointer;
+	transition: background var(--df-transition), color var(--df-transition);
+}
+
+.projectsfile-till__line-remove:hover {
+	background: var(--df-danger-soft);
+	color: var(--df-danger);
+}
+
+.projectsfile-till__line-add-note {
+	margin-top: var(--df-space-2);
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--df-text-subtle);
+	font: inherit;
+	font-size: 12px;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+	cursor: pointer;
+}
+
+.projectsfile-till__line-add-note:hover {
+	color: var(--df-accent);
+}
+
+.projectsfile-wrap input.projectsfile-till__line-note {
+	width: 100%;
+	min-height: 30px;
+	margin-top: var(--df-space-2);
+	padding: 4px 8px;
+	border: 1px dashed var(--df-border-strong);
+	border-radius: var(--df-radius-sm);
+	background: var(--df-surface-2);
+	color: var(--df-text);
+	font-size: 12.5px;
+	box-shadow: none;
+}
+
+.projectsfile-wrap input.projectsfile-till__line-note:focus {
+	border-style: solid;
+	border-color: var(--df-accent);
+	box-shadow: 0 0 0 3px var(--df-accent-soft);
+	outline: none;
+}
+
+.projectsfile-till__total {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--df-space-2);
+	padding: var(--df-space-3) var(--df-space-4);
+	border-top: 1px solid var(--df-border);
+	background: var(--df-surface-2);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.projectsfile-till__total strong {
+	font-size: 26px;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+	font-variant-numeric: tabular-nums;
+}
+
+.projectsfile-till__options {
+	display: flex;
+	flex-direction: column;
+	gap: var(--df-space-3);
+	padding: var(--df-space-3) var(--df-space-4);
+	border-top: 1px solid var(--df-border);
+}
+
+.projectsfile-till__service {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.projectsfile-till__service legend {
+	padding: 0 0 6px;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--df-text-muted);
+}
+
+.projectsfile-till__field[hidden] {
+	display: none;
+}
+
+.projectsfile-till__field label {
+	display: block;
+	margin-bottom: 4px;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--df-text-muted);
+}
+
+.projectsfile-wrap .projectsfile-till__field input,
+.projectsfile-wrap .projectsfile-till__field select {
+	width: 100%;
+	max-width: none;
+	min-height: 34px;
+	margin: 0;
+	padding: 6px 10px;
+	border: 1px solid var(--df-border-strong);
+	border-radius: var(--df-radius-sm);
+	background: var(--df-surface);
+	color: var(--df-text);
+	font-size: 13px;
+	box-shadow: none;
+}
+
+.projectsfile-wrap .projectsfile-till__field input:focus,
+.projectsfile-wrap .projectsfile-till__field select:focus {
+	border-color: var(--df-accent);
+	box-shadow: 0 0 0 3px var(--df-accent-soft);
+	outline: none;
+}
+
+.projectsfile-till__customer summary {
+	font-size: 12.5px;
+	font-weight: 600;
+	color: var(--df-text-muted);
+	cursor: pointer;
+	list-style: none;
+}
+
+.projectsfile-till__customer summary::-webkit-details-marker {
+	display: none;
+}
+
+.projectsfile-till__customer summary::before {
+	content: "+";
+	display: inline-block;
+	width: 14px;
+	font-weight: 700;
+}
+
+.projectsfile-till__customer[open] summary {
+	margin-bottom: var(--df-space-2);
+}
+
+.projectsfile-till__customer[open] summary::before {
+	content: "\2212";
+}
+
+.projectsfile-till__customer .projectsfile-till__field + .projectsfile-till__field {
+	margin-top: var(--df-space-2);
+}
+
+.projectsfile-till__pay {
+	padding: var(--df-space-3) var(--df-space-4) var(--df-space-4);
+	border-top: 1px solid var(--df-border);
+	background: var(--df-surface-2);
+}
+
+.projectsfile-till__pay-row {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: var(--df-space-2);
+}
+
+.projectsfile-wrap .projectsfile-till__pay .projectsfile-button {
+	height: 46px;
+	font-size: 15px;
+	font-weight: 650;
+}
+
+.projectsfile-till__later {
+	display: block;
+	width: 100%;
+	margin-top: var(--df-space-2);
+	padding: 6px;
+	border: 0;
+	border-radius: var(--df-radius-sm);
+	background: transparent;
+	color: var(--df-text-muted);
+	font: inherit;
+	font-size: 12.5px;
+	font-weight: 550;
+	cursor: pointer;
+}
+
+.projectsfile-till__later:hover:not([disabled]) {
+	background: var(--df-surface-3);
+	color: var(--df-text);
+}
+
+.projectsfile-till__later[disabled] {
+	opacity: 0.4;
+	cursor: default;
+}
+
+.projectsfile-till__receipt {
+	margin: var(--df-space-3) 0 0;
+	padding: var(--df-space-2) var(--df-space-3);
+	border-radius: var(--df-radius-sm);
+	background: var(--df-success-soft);
+	color: var(--df-success);
+	font-size: 12.5px;
+	font-weight: 550;
+}
+
+.projectsfile-till__receipt[hidden] {
+	display: none;
+}
+
+.projectsfile-till__receipt a {
+	color: inherit;
+	font-weight: 650;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.projectsfile-till__line.is-bumped {
+		animation: none;
+	}
+}
+
+/*
+ * A narrow window, a small tablet, or wp-admin with its menu unfolded: the
+ * ticket drops below the menu and stops being sticky, because a pane pinned
+ * to a short viewport leaves nowhere to show the items.
+ */
+@media (max-width: 1100px) {
+	.projectsfile-till {
+		grid-template-columns: 1fr;
+	}
+
+	.projectsfile-till__ticket {
+		position: static;
+		max-height: none;
+	}
+
+	.projectsfile-till__lines {
+		max-height: 320px;
+	}
+}
+
+@media (max-width: 600px) {
+	.projectsfile-till__toolbar {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.projectsfile-till__grid {
+		grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+	}
+}
+
+/* -------------------------------------------------------------------------
+ * Floor plan
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-floor__area {
+	margin-bottom: var(--df-space-5);
+}
+
+.projectsfile-floor__area-title {
+	margin: 0 0 var(--df-space-2);
+	font-size: 13px;
+	font-weight: 650;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--df-text-muted);
+}
+
+.projectsfile-floor__canvas {
+	position: relative;
+	min-height: 420px;
+	border: 1px dashed var(--df-border-strong);
+	border-radius: var(--df-radius);
+	/* A faint grid makes it obvious that tables snap. */
+	background-image:
+		linear-gradient(to right, var(--df-border) 1px, transparent 1px),
+		linear-gradient(to bottom, var(--df-border) 1px, transparent 1px);
+	background-size: 40px 40px;
+	overflow: hidden;
+}
+
+.projectsfile-floor__table {
+	position: absolute;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 2px;
+	padding: 4px;
+	border: 2px solid var(--df-border-strong);
+	border-radius: var(--df-radius-sm);
+	background: var(--df-surface);
+	cursor: grab;
+	touch-action: none;
+	user-select: none;
+	transition: box-shadow var(--df-transition);
+}
+
+.projectsfile-floor__table.shape-round {
+	border-radius: 50%;
+}
+
+.projectsfile-floor__table.is-dragging {
+	cursor: grabbing;
+	box-shadow: var(--df-shadow-lg);
+	z-index: 10;
+}
+
+.projectsfile-floor__table:focus-visible {
+	outline: 2px solid var(--df-accent);
+	outline-offset: 2px;
+}
+
+.projectsfile-floor__table.is-available { border-color: var(--df-success); }
+.projectsfile-floor__table.is-seated    { border-color: var(--df-warning); background: var(--df-warning-soft); }
+.projectsfile-floor__table.is-reserved  { border-color: var(--df-info);    background: var(--df-info-soft); }
+.projectsfile-floor__table.is-dirty     { border-color: var(--df-danger);  background: var(--df-danger-soft); }
+
+.projectsfile-floor__name {
+	font-weight: 700;
+	font-size: 13px;
+}
+
+.projectsfile-floor__seats,
+.projectsfile-floor__order,
+.projectsfile-floor__timer {
+	font-size: 11px;
+	color: var(--df-text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.projectsfile-floor__order {
+	font-weight: 600;
+	color: var(--df-text);
+}
+
+/* -------------------------------------------------------------------------
+ * Resource editor
+ *
+ * A list plus a slide-over form. Editing in place keeps the other records
+ * visible, which matters when the work is comparative — adjusting one
+ * delivery zone while looking at the rest.
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-crud__toolbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--df-space-3);
+	flex-wrap: wrap;
+}
+
+.projectsfile-crud__search {
+	flex: 1 1 240px;
+	max-width: 340px;
+	height: 34px;
+	padding: 0 var(--df-space-3);
+	border: 1px solid var(--df-border-strong);
+	border-radius: var(--df-radius-sm);
+	background: var(--df-surface);
+	color: var(--df-text);
+	font-size: 13px;
+}
+
+.projectsfile-crud__search:focus {
+	border-color: var(--df-accent);
+	box-shadow: 0 0 0 3px var(--df-accent-soft);
+	outline: none;
+}
+
+.projectsfile-crud__footer {
+	border-bottom: 0;
+	border-top: 1px solid var(--df-border);
+	padding-top: var(--df-space-3);
+	padding-bottom: var(--df-space-3);
+}
+
+.projectsfile-crud__sort {
+	border: 0;
+	background: none;
+	padding: 0;
+	font: inherit;
+	font-size: 11.5px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: inherit;
+	cursor: pointer;
+}
+
+.projectsfile-crud__sort:hover {
+	color: var(--df-accent);
+}
+
+.projectsfile-crud [data-row] {
+	cursor: pointer;
+}
+
+.projectsfile-crud [data-row]:focus-visible {
+	outline: 2px solid var(--df-accent);
+	outline-offset: -2px;
+}
+
+.projectsfile-crud__edit {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--df-text-subtle);
+}
+
+.projectsfile-crud [data-row]:hover .projectsfile-crud__edit {
+	color: var(--df-accent);
+}
+
+.projectsfile-crud__delete {
+	color: var(--df-danger);
+}
+
+/* -------------------------------------------------------------------------
+ * Slide-over drawer
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-drawer {
+	position: fixed;
+	inset: 0;
+	z-index: 100000;
+	display: flex;
+	justify-content: flex-end;
+}
+
+.projectsfile-drawer__backdrop {
+	position: absolute;
+	inset: 0;
+	background: rgba(28, 25, 23, 0.45);
+	animation: projectsfile-fade 160ms ease;
+}
+
+.projectsfile-drawer__panel {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: min(560px, 100%);
+	max-height: 100vh;
+	background: var(--df-surface);
+	border-left: 1px solid var(--df-border);
+	box-shadow: var(--df-shadow-lg);
+	animation: projectsfile-slide 220ms cubic-bezier(0.32, 0.72, 0, 1);
+	font-family: var(--df-font);
+	color: var(--df-text);
+}
+
+@keyframes projectsfile-fade {
+	from { opacity: 0; }
+}
+
+@keyframes projectsfile-slide {
+	from { transform: translateX(24px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.projectsfile-drawer__backdrop,
+	.projectsfile-drawer__panel {
+		animation: none;
+	}
+}
+
+.projectsfile-drawer__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--df-space-3);
+	padding: var(--df-space-4) var(--df-space-5);
+	border-bottom: 1px solid var(--df-border);
+	background: var(--df-surface-2);
+}
+
+.projectsfile-drawer__head h2 {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 650;
+}
+
+.projectsfile-drawer__close {
+	border: 0;
+	background: none;
+	font-size: 24px;
+	line-height: 1;
+	padding: 0 4px;
+	cursor: pointer;
+	color: var(--df-text-muted);
+}
+
+.projectsfile-drawer__close:hover {
+	color: var(--df-text);
+}
+
+.projectsfile-drawer__body {
+	flex: 1;
+	overflow-y: auto;
+	padding: var(--df-space-4) var(--df-space-5);
+}
+
+.projectsfile-drawer__foot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--df-space-3);
+	padding: var(--df-space-4) var(--df-space-5);
+	border-top: 1px solid var(--df-border);
+	background: var(--df-surface-2);
+}
+
+/* Form controls inside the drawer reuse the settings field styling. */
+.projectsfile-drawer input[type="text"],
+.projectsfile-drawer input[type="email"],
+.projectsfile-drawer input[type="url"],
+.projectsfile-drawer input[type="number"],
+.projectsfile-drawer select,
+.projectsfile-drawer textarea {
+	width: 100%;
+	max-width: 100%;
+	min-height: 34px;
+	padding: 6px 10px;
+	border: 1px solid var(--df-border-strong);
+	border-radius: var(--df-radius-sm);
+	background: var(--df-surface);
+	color: var(--df-text);
+	font-size: 13px;
+	font-family: inherit;
+}
+
+.projectsfile-drawer textarea.projectsfile-mono {
+	font-family: var(--df-font-mono);
+	font-size: 12px;
+}
+
+.projectsfile-drawer input:focus,
+.projectsfile-drawer select:focus,
+.projectsfile-drawer textarea:focus {
+	border-color: var(--df-accent);
+	box-shadow: 0 0 0 3px var(--df-accent-soft);
+	outline: none;
+}
+
+.projectsfile-drawer .projectsfile-field {
+	grid-template-columns: 1fr;
+	gap: var(--df-space-2);
+}
+
+.projectsfile-required {
+	color: var(--df-danger);
+}
+
+.projectsfile-field__error {
+	margin: var(--df-space-1) 0 0;
+	font-size: 12.5px;
+	font-weight: 550;
+	color: var(--df-danger);
+}
+
+.projectsfile-field.has-error input,
+.projectsfile-field.has-error select,
+.projectsfile-field.has-error textarea {
+	border-color: var(--df-danger);
+	box-shadow: 0 0 0 3px var(--df-danger-soft);
+}
+
+/* -------------------------------------------------------------------------
+ * Weekday and multi-select chips
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-choices--inline {
+	flex-direction: row;
+	flex-wrap: wrap;
+	gap: var(--df-space-1);
+}
+
+.projectsfile-chip {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	padding: 6px 12px;
+	border: 1px solid var(--df-border-strong);
+	border-radius: 999px;
+	font-size: 12.5px;
+	font-weight: 600;
+	cursor: pointer;
+	user-select: none;
+	transition: background var(--df-transition), border-color var(--df-transition), color var(--df-transition);
+}
+
+.projectsfile-chip input {
+	position: absolute;
+	opacity: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	cursor: pointer;
+}
+
+.projectsfile-chip:has(input:checked) {
+	background: var(--df-accent);
+	border-color: var(--df-accent);
+	color: var(--df-on-accent);
+}
+
+.projectsfile-chip:has(input:focus-visible) {
+	outline: 2px solid var(--df-accent);
+	outline-offset: 2px;
+}
+
+/* -------------------------------------------------------------------------
+ * Admin toast
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-toast {
+	position: fixed;
+	left: 50%;
+	bottom: 32px;
+	transform: translateX(-50%);
+	z-index: 100001;
+	max-width: min(420px, calc(100vw - 32px));
+	padding: 12px 20px;
+	border-radius: var(--df-radius);
+	background: #1c1917;
+	color: #fff;
+	font-size: 13.5px;
+	font-weight: 550;
+	box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+	animation: projectsfile-toast-rise 200ms ease;
+}
+
+.projectsfile-toast--danger {
+	background: var(--df-danger);
+}
+
+.projectsfile-toast.is-leaving {
+	opacity: 0;
+	transition: opacity 300ms ease;
+}
+
+@keyframes projectsfile-toast-rise {
+	from { transform: translate(-50%, 12px); opacity: 0; }
+}
+
+@media (max-width: 600px) {
+	.projectsfile-drawer__panel {
+		width: 100%;
+	}
+}
+
+/* -------------------------------------------------------------------------
+ * Help — setup steps
+ *
+ * A vertical spine with a marker per step. Completed steps stay visible
+ * rather than collapsing, so someone can see how far through they are.
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-steps {
+	display: flex;
+	flex-direction: column;
+}
+
+.projectsfile-step {
+	position: relative;
+	display: grid;
+	grid-template-columns: 32px minmax(0, 1fr);
+	gap: var(--df-space-4);
+	padding: 0 0 var(--df-space-5);
+}
+
+/* The connecting line, stopped short on the last step. */
+.projectsfile-step::before {
+	content: "";
+	position: absolute;
+	left: 15px;
+	top: 32px;
+	bottom: 0;
+	width: 2px;
+	background: var(--df-border);
+}
+
+.projectsfile-step:last-child {
+	padding-bottom: 0;
+}
+
+.projectsfile-step:last-child::before {
+	display: none;
+}
+
+.projectsfile-step__marker {
+	display: grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	border: 2px solid var(--df-border-strong);
+	background: var(--df-surface);
+	color: var(--df-text-muted);
+	font-size: 13px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	position: relative;
+	z-index: 1;
+}
+
+.projectsfile-step.is-done .projectsfile-step__marker {
+	background: var(--df-success);
+	border-color: var(--df-success);
+	color: #fff;
+}
+
+.projectsfile-step.is-done::before {
+	background: var(--df-success);
+}
+
+.projectsfile-step__title {
+	margin: 4px 0 4px;
+	font-size: 14px;
+	font-weight: 650;
+	display: flex;
+	align-items: center;
+	gap: var(--df-space-2);
+	flex-wrap: wrap;
+}
+
+.projectsfile-step.is-done .projectsfile-step__title {
+	color: var(--df-text-muted);
+}
+
+.projectsfile-step__text {
+	margin: 0 0 var(--df-space-2);
+	font-size: 13px;
+	color: var(--df-text-muted);
+	max-width: 68ch;
+	line-height: 1.55;
+}
+
+.projectsfile-step .projectsfile-subtle {
+	display: block;
+	margin-bottom: var(--df-space-2);
+}
+
+/* -------------------------------------------------------------------------
+ * Help — copy chips
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-copy {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 10px;
+	border: 1px solid var(--df-border-strong);
+	border-radius: var(--df-radius-sm);
+	background: var(--df-surface-3);
+	color: var(--df-text);
+	font-family: var(--df-font-mono);
+	font-size: 12.5px;
+	cursor: pointer;
+	white-space: nowrap;
+	transition: border-color var(--df-transition), background var(--df-transition);
+}
+
+.projectsfile-copy::after {
+	content: "⧉";
+	opacity: 0.45;
+	font-family: var(--df-font);
+}
+
+.projectsfile-copy:hover {
+	border-color: var(--df-accent);
+	background: var(--df-accent-soft);
+	color: var(--df-accent);
+}
+
+.projectsfile-copy:active {
+	transform: scale(0.97);
+}
+
+.projectsfile-atts {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	gap: 3px;
+	font-size: 12.5px;
+	color: var(--df-text-muted);
+}
+
+.projectsfile-atts code {
+	background: var(--df-surface-3);
+	padding: 1px 5px;
+	border-radius: 4px;
+	font-size: 12px;
+	color: var(--df-text);
+}
+
+/* -------------------------------------------------------------------------
+ * Help — troubleshooting accordion
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-faq__item {
+	border-bottom: 1px solid var(--df-border);
+}
+
+.projectsfile-faq__item:last-child {
+	border-bottom: 0;
+}
+
+.projectsfile-faq__item summary {
+	padding: var(--df-space-3) 0;
+	font-size: 13.5px;
+	font-weight: 600;
+	cursor: pointer;
+	list-style: none;
+	display: flex;
+	align-items: center;
+	gap: var(--df-space-2);
+}
+
+.projectsfile-faq__item summary::-webkit-details-marker {
+	display: none;
+}
+
+.projectsfile-faq__item summary::before {
+	content: "+";
+	display: inline-grid;
+	place-items: center;
+	width: 18px;
+	height: 18px;
+	flex: 0 0 18px;
+	border-radius: 4px;
+	background: var(--df-surface-3);
+	color: var(--df-text-muted);
+	font-weight: 700;
+	line-height: 1;
+}
+
+.projectsfile-faq__item[open] summary::before {
+	content: "−";
+	background: var(--df-accent);
+	color: var(--df-on-accent);
+}
+
+.projectsfile-faq__item summary:hover {
+	color: var(--df-accent);
+}
+
+.projectsfile-faq__item p {
+	margin: 0 0 var(--df-space-4) 26px;
+	font-size: 13px;
+	color: var(--df-text-muted);
+	line-height: 1.6;
+	max-width: 78ch;
+}
+
+/* -------------------------------------------------------------------------
+ * Menu item screens
+ *
+ * These render inside WordPress's own post editor rather than a ProjectsFile Restaurant Ordering
+ * page, so everything here is scoped to .projectsfile-fields and has to hold its
+ * own against wp-admin's form styling rather than inherit from the shell.
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-fields {
+	font-family: var(--df-font);
+	color: var(--df-text);
+	font-size: 13px;
+}
+
+.projectsfile-fields__intro {
+	margin: 0 0 var(--df-space-4);
+	max-width: 78ch;
+	font-size: 13px;
+	color: var(--df-text-muted);
+	line-height: 1.6;
+}
+
+.projectsfile-fields__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: var(--df-space-4);
+}
+
+/* A grid that follows a full-width field needs the same separation a second
+   grid gets, or the two run together. */
+.projectsfile-fields__grid--spaced {
+	margin-top: var(--df-space-4);
+	padding-top: var(--df-space-4);
+	border-top: 1px solid var(--df-border);
+}
+
+.projectsfile-fields__grid + .projectsfile-fields__grid {
+	margin-top: var(--df-space-4);
+	padding-top: var(--df-space-4);
+	border-top: 1px solid var(--df-border);
+}
+
+.projectsfile-fields__field {
+	min-width: 0;
+}
+
+.projectsfile-fields__field > label,
+.projectsfile-fields__label {
+	display: block;
+	margin-bottom: 5px;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--df-text-muted);
+}
+
+.projectsfile-fields__help {
+	margin: 5px 0 0;
+	font-size: 11.5px;
+	line-height: 1.5;
+	color: var(--df-text-subtle);
+}
+
+.projectsfile-fields input[type="text"],
+.projectsfile-fields input[type="number"],
+.projectsfile-fields select,
+.projectsfile-fields textarea {
+	width: 100%;
+	max-width: none;
+	min-height: 34px;
+	margin: 0;
+	padding: 6px 10px;
+	border: 1px solid var(--df-border-strong);
+	border-radius: var(--df-radius-sm);
+	background: var(--df-surface);
+	color: var(--df-text);
+	font-size: 13px;
+	font-family: inherit;
+	line-height: 1.4;
+	box-shadow: none;
+}
+
+.projectsfile-fields textarea {
+	min-height: 76px;
+	resize: vertical;
+}
+
+.projectsfile-fields input:focus,
+.projectsfile-fields select:focus,
+.projectsfile-fields textarea:focus {
+	border-color: var(--df-accent);
+	box-shadow: 0 0 0 3px var(--df-accent-soft);
+	outline: none;
+}
+
+/* Money input: the symbol sits inside the field so the number reads as an
+   amount rather than as a bare quantity. */
+.projectsfile-fields__money {
+	position: relative;
+	display: flex;
+	align-items: center;
+}
+
+.projectsfile-fields__money input {
+	flex: 1 1 auto;
+	width: 100%;
+	min-width: 0;
+}
+
+.projectsfile-fields__symbol {
+	position: absolute;
+	left: 10px;
+	top: 50%;
+	transform: translateY(-50%);
+	color: var(--df-text, #1d2327);
+	font: inherit;
+	font-size: 15px;
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+	pointer-events: none;
+}
+
+.projectsfile-fields__money input {
+	padding-left: 28px;
+	font-variant-numeric: tabular-nums;
+}
+
+/* ---- Switch ---- */
+
+.projectsfile-switch {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--df-space-2);
+	cursor: pointer;
+	user-select: none;
+}
+
+.projectsfile-fields .projectsfile-switch input {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.projectsfile-switch__track {
+	position: relative;
+	flex: 0 0 auto;
+	width: 38px;
+	height: 22px;
+	border-radius: 999px;
+	background: var(--df-surface-3);
+	border: 1px solid var(--df-border-strong);
+	transition: background var(--df-transition), border-color var(--df-transition);
+}
+
+.projectsfile-switch__track::after {
+	content: "";
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: #ffffff;
+	box-shadow: var(--df-shadow-sm);
+	transition: transform var(--df-transition);
+}
+
+.projectsfile-switch input:checked + .projectsfile-switch__track {
+	background: var(--df-success);
+	border-color: var(--df-success);
+}
+
+.projectsfile-switch input:checked + .projectsfile-switch__track::after {
+	transform: translateX(16px);
+}
+
+.projectsfile-switch input:focus-visible + .projectsfile-switch__track {
+	outline: 2px solid var(--df-accent);
+	outline-offset: 2px;
+}
+
+.projectsfile-switch__label {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--df-text);
+}
+
+/* ---- Option groups ---- */
+
+/* A meta box spans the whole editor column; option rows read badly stretched
+   across a wide screen, so the block keeps its own measure. */
+.projectsfile-options {
+	max-width: 720px;
+}
+
+.projectsfile-options__list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--df-space-2);
+}
+
+.projectsfile-options__blank {
+	margin: 0;
+	padding: var(--df-space-4);
+	border: 1px dashed var(--df-border-strong);
+	border-radius: var(--df-radius);
+	background: var(--df-surface-2);
+	text-align: center;
+	font-size: 12.5px;
+	color: var(--df-text-subtle);
+}
+
+.projectsfile-options__row {
+	display: flex;
+	align-items: center;
+	gap: var(--df-space-3);
+	padding: var(--df-space-2) var(--df-space-3);
+	border: 1px solid var(--df-border);
+	border-radius: var(--df-radius);
+	background: var(--df-surface);
+}
+
+.projectsfile-options__name {
+	font-weight: 600;
+	font-size: 13px;
+}
+
+.projectsfile-options__meta {
+	flex: 1;
+	font-size: 12px;
+	color: var(--df-text-subtle);
+}
+
+.projectsfile-options__remove {
+	flex: 0 0 auto;
+	width: 26px;
+	height: 26px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--df-radius-sm);
+	background: transparent;
+	color: var(--df-text-subtle);
+	font-size: 18px;
+	line-height: 1;
+	cursor: pointer;
+	transition: background var(--df-transition), color var(--df-transition);
+}
+
+.projectsfile-options__remove:hover {
+	background: var(--df-danger-soft);
+	color: var(--df-danger);
+}
+
+.projectsfile-options__actions {
+	display: flex;
+	align-items: center;
+	gap: var(--df-space-3);
+	margin: var(--df-space-3) 0 0;
+}
+
+.projectsfile-options__manage {
+	font-size: 12.5px;
+	color: var(--df-text-muted);
+}
+
+/* ---- Picker rows, used inside the drawer ---- */
+
+.projectsfile-picker {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: var(--df-space-2);
+}
+
+.projectsfile-picker--log {
+	margin-top: var(--df-space-4);
+	padding-top: var(--df-space-4);
+	border-top: 1px solid var(--df-border);
+}
+
+.projectsfile-picker--log[hidden] {
+	display: none;
+}
+
+.projectsfile-picker__row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--df-space-3);
+	margin: 0;
+	padding: var(--df-space-3);
+	border: 1px solid var(--df-border);
+	border-radius: var(--df-radius);
+	background: var(--df-surface);
+}
+
+.projectsfile-picker__text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.projectsfile-picker__text strong {
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.projectsfile-picker__text span {
+	font-size: 12px;
+	color: var(--df-text-subtle);
+}
+
+.projectsfile-drawer__intro {
+	margin: 0 0 var(--df-space-4);
+	font-size: 13px;
+	color: var(--df-text-muted);
+	line-height: 1.6;
+}
+
+/* ---- The menu item list table ---- */
+
+.column-projectsfile_thumb {
+	width: 52px;
+}
+
+.column-projectsfile_thumb img {
+	display: block;
+	width: 40px;
+	height: 40px;
+	object-fit: cover;
+	border-radius: var(--df-radius-sm);
+}
+
+.projectsfile-list__nothumb {
+	display: block;
+	width: 40px;
+	height: 40px;
+	border-radius: var(--df-radius-sm);
+	border: 1px dashed var(--df-border-strong);
+	background: var(--df-surface-2);
+}
+
+.column-projectsfile_price {
+	width: 130px;
+	font-variant-numeric: tabular-nums;
+}
+
+.column-projectsfile_price del {
+	color: var(--df-text-subtle);
+}
+
+/* A dish with no price cannot be ordered, so it is called out rather than
+   shown as a tidy zero. */
+.projectsfile-list__noprice {
+	color: var(--df-danger);
+	font-weight: 600;
+}
+
+.column-projectsfile_status {
+	width: 120px;
+}
+
+.projectsfile-list__state {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.projectsfile-list__state::before {
+	content: "";
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.projectsfile-list__state--on {
+	color: var(--df-success);
+}
+
+.projectsfile-list__state--off {
+	color: var(--df-danger);
+}
+
+/* -------------------------------------------------------------------------
+ * Refinements
+ *
+ * A pass over the shared components rather than over individual screens.
+ * Everything below shows on every page, so lifting these lifts the whole
+ * product at once — and keeps the pages from drifting apart, which is what
+ * happens when each screen is polished on its own.
+ * ---------------------------------------------------------------------- */
+
+/* ---- Header ----
+ *
+ * A wash of the accent behind the identity block, fading out well before
+ * the actions. It gives the top of the page somewhere to start without
+ * putting a coloured band across a working screen.
+ */
+.projectsfile-header {
+	position: relative;
+	background:
+		radial-gradient(60% 140% at 0% 0%, var(--df-accent-soft) 0%, transparent 62%),
+		var(--df-surface);
+}
+
+.projectsfile-header__mark {
+	box-shadow: 0 1px 2px rgba(28, 25, 23, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+@media (prefers-color-scheme: dark) {
+	.projectsfile-header__mark {
+		box-shadow: none;
+	}
+}
+
+.projectsfile-header__title {
+	font-size: 22px;
+	letter-spacing: -0.02em;
+}
+
+/* ---- Tabs ----
+ *
+ * The indicator stays on the border-bottom the tab already reserves, rather
+ * than on a pseudo-element hanging below it: the tab strip scrolls
+ * horizontally, and anything outside the box gets clipped by that.
+ */
+.projectsfile-tab {
+	border-radius: var(--df-radius-sm) var(--df-radius-sm) 0 0;
+}
+
+.projectsfile-tab:hover {
+	background: var(--df-surface-2);
+}
+
+.projectsfile-tab:focus-visible {
+	outline: 2px solid var(--df-accent);
+	outline-offset: -2px;
+}
+
+/* ---- Cards ---- */
+
+.projectsfile-card__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--df-space-4);
+	flex-wrap: wrap;
+}
+
+.projectsfile-card__title {
+	font-size: 14.5px;
+}
+
+/* ---- Stats ----
+ *
+ * The tone hairline fades out down the tile instead of running as a solid
+ * bar, and the label sits below the number: the number is what someone
+ * glances at, so it should be the first thing the eye lands on.
+ */
+.projectsfile-stat {
+	gap: var(--df-space-1);
+	padding: var(--df-space-4) var(--df-space-5) var(--df-space-4) var(--df-space-5);
+}
+
+.projectsfile-stat::before {
+	width: 3px;
+	background: linear-gradient(180deg, var(--df-border-strong) 0%, transparent 100%);
+}
+
+.projectsfile-stat--success::before { background: linear-gradient(180deg, var(--df-success) 0%, transparent 100%); }
+.projectsfile-stat--warning::before { background: linear-gradient(180deg, var(--df-warning) 0%, transparent 100%); }
+.projectsfile-stat--danger::before  { background: linear-gradient(180deg, var(--df-danger) 0%, transparent 100%); }
+.projectsfile-stat--info::before    { background: linear-gradient(180deg, var(--df-info) 0%, transparent 100%); }
+
+.projectsfile-stat__value {
+	font-size: 28px;
+	letter-spacing: -0.025em;
+}
+
+/* ---- Tables ----
+ *
+ * The header sticks while a long list scrolls. On a screen with two hundred
+ * orders, losing the column names after the first scroll is the difference
+ * between a list you can read and one you have to count across.
+ */
+.projectsfile-table-wrap {
+	overflow-x: auto;
+	overflow-y: auto;
+	max-height: min(72vh, 900px);
+}
+
+.projectsfile-table th {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	/* A solid background: the rows scroll under this. */
+	background: var(--df-surface-3);
+}
+
+.projectsfile-table tbody tr {
+	transition: background var(--df-transition);
+}
+
+.projectsfile-table tbody tr:hover td {
+	background: var(--df-surface-2);
+}
+
+.projectsfile-table__primary:focus-visible {
+	outline: 2px solid var(--df-accent);
+	outline-offset: 2px;
+	border-radius: 2px;
+}
+
+/* ---- Empty states ----
+ *
+ * The icon sits in a soft disc rather than floating loose, which stops an
+ * empty screen reading as a rendering failure.
+ */
+.projectsfile-empty__icon {
+	display: grid;
+	place-items: center;
+	width: 64px;
+	height: 64px;
+	border-radius: 50%;
+	background: var(--df-surface-3);
+	opacity: 1;
+	color: var(--df-text-subtle);
+}
+
+/* ---- Focus, everywhere ---- */
+
+.projectsfile-wrap a:focus-visible,
+.projectsfile-wrap button:focus-visible,
+.projectsfile-wrap [tabindex]:focus-visible {
+	outline: 2px solid var(--df-accent);
+	outline-offset: 2px;
+}
+
+/* ---- Pills and badges ---- */
+
+.projectsfile-pill {
+	border: 1px solid transparent;
+}
+
+.projectsfile-pill--success { border-color: color-mix(in srgb, var(--df-success) 22%, transparent); }
+.projectsfile-pill--warning { border-color: color-mix(in srgb, var(--df-warning) 22%, transparent); }
+.projectsfile-pill--danger  { border-color: color-mix(in srgb, var(--df-danger) 22%, transparent); }
+.projectsfile-pill--info    { border-color: color-mix(in srgb, var(--df-info) 22%, transparent); }
+
+/* ---- Setup progress, on the dashboard ---- */
+
+.projectsfile-progress {
+	margin-bottom: var(--df-space-4);
+}
+
+.projectsfile-progress__meta {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--df-space-3);
+	margin-bottom: var(--df-space-2);
+}
+
+.projectsfile-progress__count {
+	font-size: 14px;
+	font-weight: 650;
+}
+
+.projectsfile-progress__percent {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--df-text-subtle);
+	font-variant-numeric: tabular-nums;
+}
+
+.projectsfile-progress__track {
+	height: 8px;
+	border-radius: 999px;
+	background: var(--df-surface-3);
+	overflow: hidden;
+}
+
+.projectsfile-progress__fill {
+	display: block;
+	height: 100%;
+	border-radius: 999px;
+	background: linear-gradient(90deg, var(--df-accent) 0%, var(--df-accent-hover) 100%);
+	transition: width 420ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.projectsfile-progress__fill {
+		transition: none;
+	}
+}
+
+.projectsfile-todo {
+	margin: 0 0 var(--df-space-4);
+	padding: 0;
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: var(--df-space-2);
+}
+
+.projectsfile-todo__item {
+	margin: 0;
+	padding: var(--df-space-3);
+	border: 1px solid var(--df-border);
+	border-radius: var(--df-radius);
+	background: var(--df-surface-2);
+}
+
+.projectsfile-todo__item a {
+	display: block;
+	font-size: 13.5px;
+	font-weight: 600;
+	color: var(--df-text);
+	text-decoration: none;
+}
+
+.projectsfile-todo__item a:hover {
+	color: var(--df-accent);
+}
+
+.projectsfile-todo__item span {
+	display: block;
+	margin-top: 2px;
+	font-size: 12.5px;
+	color: var(--df-text-muted);
+	line-height: 1.5;
+}
+
+/* -------------------------------------------------------------------------
+ * Printable table codes
+ *
+ * The sheet is a real page rather than a pop-up, so it can be checked on
+ * screen before paper is spent on it. The print rules below strip wp-admin
+ * back to the cards themselves.
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-codes__bar {
+	display: flex;
+	align-items: center;
+	gap: var(--df-space-4);
+	flex-wrap: wrap;
+	margin-bottom: var(--df-space-5);
+	padding: var(--df-space-3) var(--df-space-4);
+	border: 1px solid var(--df-border);
+	border-radius: var(--df-radius-lg);
+	background: var(--df-surface);
+	box-shadow: var(--df-shadow-sm);
+}
+
+.projectsfile-codes__sizes {
+	display: flex;
+	align-items: center;
+	gap: var(--df-space-2);
+}
+
+.projectsfile-codes__sizes-label {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--df-text-muted);
+}
+
+.projectsfile-codes__sizes .projectsfile-segmented {
+	min-width: 220px;
+}
+
+.projectsfile-codes__hint {
+	flex: 1;
+	min-width: 220px;
+	margin: 0;
+	font-size: 12.5px;
+	color: var(--df-text-subtle);
+	line-height: 1.5;
+}
+
+.projectsfile-codes__sheet {
+	display: grid;
+	gap: var(--df-space-4);
+}
+
+.projectsfile-codes__sheet.is-small  { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+.projectsfile-codes__sheet.is-medium { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.projectsfile-codes__sheet.is-large  { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); }
+
+.projectsfile-code {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	padding: var(--df-space-5);
+	border: 1px solid var(--df-border);
+	border-radius: var(--df-radius-lg);
+	background: #ffffff;
+	color: #1c1917;
+	break-inside: avoid;
+}
+
+.projectsfile-code__brand {
+	margin: 0 0 2px;
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: #6d635c;
+}
+
+.projectsfile-code__table {
+	margin: 0;
+	font-size: 22px;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	color: #1c1917;
+}
+
+.projectsfile-code__area {
+	margin: 2px 0 0;
+	font-size: 12.5px;
+	color: #6d635c;
+}
+
+/* The code itself is always black on white, whatever the admin theme is
+   doing: an inverted QR code does not scan, and a printed one is always on
+   white paper anyway. */
+.projectsfile-code__qr {
+	display: block;
+	width: 100%;
+	max-width: 320px;
+	aspect-ratio: 1 / 1;
+	margin: var(--df-space-4) 0;
+	background: #ffffff;
+}
+
+.projectsfile-code__qr svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.projectsfile-code__placeholder {
+	display: block;
+	width: 100%;
+	height: 100%;
+	border-radius: var(--df-radius);
+}
+
+.projectsfile-code__failed {
+	margin: 0;
+	padding: var(--df-space-4);
+	font-size: 12px;
+	color: #b4271f;
+}
+
+.projectsfile-code__caption {
+	margin: 0;
+	font-size: 13px;
+	font-weight: 600;
+	color: #1c1917;
+}
+
+.projectsfile-code__short {
+	margin: 4px 0 0;
+	font-family: var(--df-font-mono);
+	font-size: 11px;
+	letter-spacing: 0.08em;
+	color: #928a83;
+}
+
+@media print {
+	/* wp-admin's chrome is not part of the sheet. */
+	#adminmenumain,
+	#wpadminbar,
+	#wpfooter,
+	.projectsfile-header,
+	.projectsfile-no-print,
+	.notice,
+	.update-nag {
+		display: none !important;
+	}
+
+	html,
+	body,
+	.projectsfile-wrap,
+	.projectsfile-wrap .projectsfile-page {
+		margin: 0 !important;
+		padding: 0 !important;
+		background: #ffffff !important;
+		animation: none !important;
+	}
+
+	#wpcontent,
+	#wpbody-content {
+		margin: 0 !important;
+		padding: 0 !important;
+	}
+
+	.projectsfile-codes__sheet {
+		gap: 12mm;
+	}
+
+	.projectsfile-code {
+		border: 1px dashed #c9c4bd;
+		padding: 10mm;
+	}
+
+	@page {
+		margin: 12mm;
+	}
+}
+
+/* -------------------------------------------------------------------------
+ * The dish form
+ *
+ * One panel that takes a whole dish. The name, price and category sit at the
+ * top, always open, because those are what a dish cannot go without;
+ * everything else is folded into sections so the form looks like something a
+ * person can finish rather than a tax return.
+ * ---------------------------------------------------------------------- */
+
+/* Wider than the record drawer: this form has a photo beside two columns of
+   fields, and squeezing that into 560px is what made it feel like work. */
+.projectsfile-drawer__panel:has(.projectsfile-dish) {
+	width: min(760px, 100%);
+}
+
+.projectsfile-dish {
+	font-size: 13px;
+}
+
+/* ---- Photo, name, price, category ---- */
+
+.projectsfile-dish__top {
+	display: grid;
+	grid-template-columns: 148px minmax(0, 1fr);
+	gap: var(--df-space-4);
+	align-items: start;
+}
+
+.projectsfile-dish__photo {
+	display: flex;
+	flex-direction: column;
+	gap: var(--df-space-2);
+}
+
+.projectsfile-dish__drop {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: var(--df-space-2);
+	width: 148px;
+	height: 148px;
+	padding: var(--df-space-3);
+	border: 1px dashed var(--df-border-strong);
+	border-radius: var(--df-radius);
+	background: var(--df-surface-2);
+	color: var(--df-text-subtle);
+	font: inherit;
+	font-size: 12px;
+	text-align: center;
+	cursor: pointer;
+	overflow: hidden;
+	transition: border-color var(--df-transition), color var(--df-transition);
+}
+
+.projectsfile-dish__drop:hover {
+	border-color: var(--df-accent);
+	color: var(--df-accent);
+}
+
+.projectsfile-dish__drop.has-photo {
+	border-style: solid;
+	padding: 0;
+}
+
+.projectsfile-dish__drop img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+.projectsfile-dish__drop-icon {
+	display: flex;
+}
+
+.projectsfile-dish__drop-text {
+	line-height: 1.4;
+}
+
+.projectsfile-dish__photo-clear {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--df-text-subtle);
+	font: inherit;
+	font-size: 11.5px;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+	cursor: pointer;
+}
+
+.projectsfile-dish__photo-clear:hover {
+	color: var(--df-danger);
+}
+
+.projectsfile-dish__photo-clear[hidden] {
+	display: none;
+}
+
+.projectsfile-dish__headline {
+	display: flex;
+	flex-direction: column;
+	gap: var(--df-space-3);
+	min-width: 0;
+}
+
+.projectsfile-dish__req {
+	font-weight: 600;
+	font-size: 10.5px;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--df-accent);
+}
+
+.projectsfile-dish__row {
+	display: flex;
+	align-items: center;
+	gap: var(--df-space-2);
+}
+
+.projectsfile-dish__row select {
+	flex: 1;
+	min-width: 0;
+}
+
+.projectsfile-wrap .projectsfile-dish__row .projectsfile-button,
+.projectsfile-drawer .projectsfile-dish__row .projectsfile-button {
+	flex: 0 0 auto;
+}
+
+/* ---- Folding sections ---- */
+
+.projectsfile-dish__section {
+	margin-top: var(--df-space-4);
+	border: 1px solid var(--df-border);
+	border-radius: var(--df-radius);
+	background: var(--df-surface-2);
+	overflow: hidden;
+}
+
+.projectsfile-dish__section summary {
+	display: flex;
+	align-items: baseline;
+	gap: var(--df-space-2);
+	flex-wrap: wrap;
+	padding: var(--df-space-3) var(--df-space-4);
+	cursor: pointer;
+	list-style: none;
+	user-select: none;
+}
+
+.projectsfile-dish__section summary::-webkit-details-marker {
+	display: none;
+}
+
+.projectsfile-dish__section summary::before {
+	content: "+";
+	width: 14px;
+	flex: 0 0 14px;
+	font-weight: 700;
+	color: var(--df-text-subtle);
+}
+
+.projectsfile-dish__section[open] summary::before {
+	content: "\2212";
+}
+
+.projectsfile-dish__section[open] summary {
+	border-bottom: 1px solid var(--df-border);
+}
+
+.projectsfile-dish__section-title {
+	font-size: 13px;
+	font-weight: 650;
+	color: var(--df-text);
+}
+
+.projectsfile-dish__section-help {
+	font-size: 12px;
+	color: var(--df-text-subtle);
+}
+
+.projectsfile-dish__section-body {
+	display: flex;
+	flex-direction: column;
+	gap: var(--df-space-3);
+	padding: var(--df-space-4);
+	background: var(--df-surface);
+}
+
+.projectsfile-dish__none {
+	margin: 0;
+	font-size: 12.5px;
+	color: var(--df-text-subtle);
+}
+
+/* ---- Sides ---- */
+
+.projectsfile-sides {
+	display: flex;
+	flex-direction: column;
+	gap: var(--df-space-2);
+}
+
+.projectsfile-sides__row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 118px 26px;
+	align-items: center;
+	gap: var(--df-space-2);
+}
+
+.projectsfile-sides__price {
+	display: block;
+}
+
+/* ---- Chips ----
+ *
+ * `.projectsfile-chip` is already the product's multi-select chip, used by the
+ * weekday pickers under Manage. Only the container that lays a group of them
+ * out is new; redefining the chip here would be a second one that drifts.
+ */
+
+.projectsfile-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--df-space-2);
+}
+
+/* ---- Footer ---- */
+
+.projectsfile-dish__count {
+	flex: 1;
+	margin: 0;
+	font-size: 12.5px;
+	color: var(--df-text-subtle);
+	font-variant-numeric: tabular-nums;
+}
+
+/* The heading buttons: ours leads, WordPress's blank editor follows. */
+.projectsfile-title-action {
+	font-weight: 600;
+}
+
+@media (max-width: 620px) {
+	.projectsfile-dish__top {
+		grid-template-columns: 1fr;
+	}
+
+	.projectsfile-dish__drop {
+		width: 100%;
+		height: 120px;
+	}
+}
+
+/* -------------------------------------------------------------------------
+ * Kitchen screen additions
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-kds__bar {
+	display: flex;
+	align-items: center;
+	gap: var(--df-space-3);
+	flex-wrap: wrap;
+	margin-bottom: var(--df-space-4);
+}
+
+.projectsfile-kds__settings {
+	font-size: 12.5px;
+	color: var(--df-text-muted);
+}
+
+/* The table a dine-in ticket belongs to. Loud on purpose: on a busy pass it
+   is the difference between a plate that lands and one that wanders. */
+.projectsfile-ticket__table {
+	display: inline-flex;
+	align-items: center;
+	padding: 3px 10px;
+	border-radius: 999px;
+	background: var(--df-info-soft);
+	color: var(--df-info);
+	border: 1px solid color-mix(in srgb, var(--df-info) 25%, transparent);
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.01em;
+	white-space: nowrap;
+}
+
+/* -------------------------------------------------------------------------
+ * Till: photos, discounts and payment dialogs
+ * ---------------------------------------------------------------------- */
+.projectsfile-till__item-img {
+	display: block;
+	margin: calc(var(--df-space-3) * -1) calc(var(--df-space-3) * -1) 0;
+	aspect-ratio: 4 / 3;
+	overflow: hidden;
+	border-radius: calc(var(--df-radius) - 1px) calc(var(--df-radius) - 1px) 0 0;
+	background: var(--df-surface-2);
+}
+
+.projectsfile-till__item-img img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.projectsfile-till__item.is-unavailable .projectsfile-till__item-img img {
+	filter: grayscale(1);
+}
+
+.projectsfile-till__sums {
+	padding: 0 var(--df-space-4);
+}
+
+.projectsfile-till__sum {
+	display: flex;
+	justify-content: space-between;
+	padding-top: var(--df-space-2);
+	color: var(--df-text-muted);
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+}
+
+.projectsfile-till__sum[hidden] {
+	display: none;
+}
+
+.projectsfile-till__sum--discount {
+	color: var(--df-success);
+	font-weight: 600;
+}
+
+.projectsfile-till__discount {
+	padding: var(--df-space-3) var(--df-space-4);
+	border-bottom: 1px solid var(--df-border);
+}
+
+.projectsfile-till__discount > summary {
+	cursor: pointer;
+	font-weight: 600;
+	font-size: 13px;
+	color: var(--df-accent);
+	min-height: 32px;
+	display: flex;
+	align-items: center;
+}
+
+.projectsfile-till__discount fieldset {
+	border: 0;
+	margin: 0;
+	padding: 0;
+	min-width: 0;
+}
+
+.projectsfile-till__discount legend {
+	padding: 0;
+	margin-bottom: 4px;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--df-text-muted);
+}
+
+.projectsfile-till__inline {
+	display: flex;
+	gap: var(--df-space-2);
+}
+
+.projectsfile-wrap .projectsfile-till__inline input {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.projectsfile-wrap .projectsfile-till__inline select {
+	flex: 0 0 auto;
+	width: auto;
+}
+
+.projectsfile-till__error {
+	margin: var(--df-space-2) 0 0;
+	color: var(--df-danger);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.projectsfile-till__error[hidden] {
+	display: none;
+}
+
+.projectsfile-till__chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--df-space-2);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.projectsfile-till__chips:not(:empty) {
+	margin-top: var(--df-space-2);
+}
+
+.projectsfile-till__chips li {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--df-space-2);
+	margin: 0;
+	padding: 2px 4px 2px 10px;
+	border-radius: 999px;
+	background: var(--df-success-soft);
+	color: var(--df-success);
+	font-size: 12.5px;
+	font-weight: 600;
+}
+
+.projectsfile-till__chips .button-link {
+	min-height: 28px;
+	padding: 0 6px;
+	color: inherit;
+	text-decoration: underline;
+}
+
+.projectsfile-till__dialog {
+	width: min(440px, calc(100vw - 32px));
+	padding: var(--df-space-5, 24px);
+	border: 0;
+	border-radius: var(--df-radius-lg);
+	background: var(--df-surface);
+	color: var(--df-text);
+	box-shadow: var(--df-shadow-lg);
+}
+
+.projectsfile-till__dialog::backdrop {
+	background: rgba(28, 25, 23, 0.45);
+}
+
+.projectsfile-till__dialog h2 {
+	margin: 0 0 var(--df-space-3);
+	font-size: 18px;
+}
+
+.projectsfile-till__due,
+.projectsfile-till__change {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	margin: 0 0 var(--df-space-3);
+	font-variant-numeric: tabular-nums;
+}
+
+.projectsfile-till__due strong {
+	font-size: 26px;
+}
+
+.projectsfile-till__change {
+	padding: var(--df-space-3);
+	border-radius: var(--df-radius);
+	background: var(--df-success-soft);
+	color: var(--df-success);
+	margin-top: var(--df-space-3);
+}
+
+.projectsfile-till__change strong {
+	font-size: 22px;
+}
+
+.projectsfile-wrap .projectsfile-till__dialog input[type="number"] {
+	width: 100%;
+	min-height: 44px;
+	font-size: 20px;
+	font-variant-numeric: tabular-nums;
+}
+
+.projectsfile-till__quick {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--df-space-2);
+	margin-top: var(--df-space-2);
+}
+
+.projectsfile-till__quick .button {
+	min-height: 40px;
+}
+
+.projectsfile-till__steps {
+	margin: 0 0 var(--df-space-4) 1.2em;
+	line-height: 1.6;
+	color: var(--df-text-muted);
+}
+
+.projectsfile-till__dialog-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: var(--df-space-2);
+	margin-top: var(--df-space-4);
+}
+
+.projectsfile-till__give {
+	font-size: 15px;
+}
+
+.projectsfile-till__print {
+	position: absolute;
+	width: 0;
+	height: 0;
+	border: 0;
+	visibility: hidden;
+}
+
+/* Table status picker (Tables screen). */
+.projectsfile-status-form {
+	display: inline-block;
+	margin: 0 6px 4px 0;
+}
+
+.projectsfile-wrap select.projectsfile-status-select {
+	min-height: 32px;
+	padding: 0 28px 0 10px;
+	border-radius: 999px;
+	font-weight: 600;
+	font-size: 12.5px;
+}
+
+.projectsfile-status-select.is-available { background-color: var(--df-success-soft); color: var(--df-success); border-color: transparent; }
+.projectsfile-status-select.is-seated { background-color: var(--df-warning-soft); color: var(--df-warning); border-color: transparent; }
+.projectsfile-status-select.is-reserved { background-color: var(--df-info-soft); color: var(--df-info); border-color: transparent; }
+.projectsfile-status-select.is-dirty { background-color: var(--df-danger-soft); color: var(--df-danger); border-color: transparent; }
+
+.projectsfile-wrap .projectsfile-status-clean {
+	min-height: 32px;
+}
+
+/* Floor: status dialog. */
+.projectsfile-floor__table {
+	cursor: pointer;
+}
+
+.projectsfile-floor__choices {
+	display: grid;
+	gap: var(--df-space-2);
+	margin: var(--df-space-3) 0 0;
+	padding: 0;
+	border: 0;
+}
+
+.projectsfile-floor__choices legend {
+	margin-bottom: var(--df-space-2);
+}
+
+.projectsfile-floor__choice {
+	display: grid;
+	gap: 2px;
+	padding: var(--df-space-3) var(--df-space-4);
+	border: 1px solid var(--df-border);
+	border-left-width: 4px;
+	border-radius: var(--df-radius);
+	background: var(--df-surface);
+	color: var(--df-text);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.projectsfile-floor__choice span {
+	color: var(--df-text-muted);
+	font-size: 12.5px;
+}
+
+.projectsfile-floor__choice:hover {
+	background: var(--df-surface-2);
+}
+
+.projectsfile-floor__choice:focus-visible {
+	outline: 2px solid var(--df-accent);
+	outline-offset: 2px;
+}
+
+.projectsfile-floor__choice[aria-pressed="true"] {
+	background: var(--df-surface-2);
+	box-shadow: inset 0 0 0 1px var(--df-text);
+}
+
+.projectsfile-floor__choice.is-available { border-left-color: var(--df-success); }
+.projectsfile-floor__choice.is-seated { border-left-color: var(--df-warning); }
+.projectsfile-floor__choice.is-reserved { border-left-color: var(--df-info); }
+.projectsfile-floor__choice.is-dirty { border-left-color: var(--df-danger); }
+
+.projectsfile-floor__dialog-order {
+	margin: var(--df-space-3) 0 0;
+}
+
+/*
+ * With the discount panel open there is more below the lines than fits.
+ * The whole ticket scrolls instead, with the pay buttons pinned to the
+ * bottom so they can always be reached.
+ */
+.projectsfile-till__ticket {
+	overflow-y: auto;
+}
+
+.projectsfile-till__lines {
+	flex-shrink: 0;
+	min-height: 140px;
+	max-height: 42vh;
+}
+
+.projectsfile-till__pay {
+	position: sticky;
+	bottom: 0;
+	z-index: 1;
+	background: var(--df-surface);
+}
+
+.projectsfile-till__item-img.is-empty {
+	display: grid;
+	place-items: center;
+	color: var(--df-text-subtle);
+	font-size: 28px;
+	font-weight: 600;
+}
+
+/* Floor status: an anchored popover rather than a modal. */
+.projectsfile-wrap {
+	position: relative;
+}
+
+.projectsfile-floor__dialog[open] {
+	position: absolute;
+	z-index: 50;
+	margin: 0;
+	width: 300px;
+	padding: var(--df-space-4);
+}
+
+.projectsfile-floor__dialog h2 {
+	font-size: 16px;
+	margin-bottom: 2px;
+}
+
+.projectsfile-floor__dialog .projectsfile-floor__choice {
+	padding: var(--df-space-2) var(--df-space-3);
+}
+
+.projectsfile-floor__dialog .projectsfile-till__dialog-actions {
+	margin-top: var(--df-space-3);
+}
+
+.projectsfile-settings-heading {
+	margin: var(--df-space-5) 0 var(--df-space-1);
+	padding-top: var(--df-space-4);
+	border-top: 1px solid var(--df-border);
+	font-size: 15px;
+}
+
+.projectsfile-settings-heading:first-child {
+	margin-top: 0;
+	padding-top: 0;
+	border-top: 0;
+}
+
+/* -------------------------------------------------------------------------
+ * Deals
+ * ---------------------------------------------------------------------- */
+.projectsfile-row-title {
+	font-weight: 600;
+	color: var(--df-text);
+	text-decoration: none;
+}
+
+.projectsfile-row-title:hover {
+	color: var(--df-accent);
+	text-decoration: underline;
+}
+
+.projectsfile-row-actions {
+	white-space: nowrap;
+	text-align: right;
+}
+
+.projectsfile-row-actions form {
+	display: inline;
+}
+
+.projectsfile-deals__narrow {
+	display: none;
+}
+
+@media (max-width: 782px) {
+	.projectsfile-deals__wide {
+		display: none;
+	}
+
+	.projectsfile-deals__narrow {
+		display: block;
+		margin-top: 2px;
+		font-size: 12px;
+		font-weight: 400;
+	}
+
+	.projectsfile-row-actions {
+		white-space: normal;
+	}
+
+	.projectsfile-row-actions .projectsfile-button {
+		margin: 2px 0;
+	}
+}
+
+.projectsfile-deal-types {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: var(--df-space-3);
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.projectsfile-deal-type {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 2px var(--df-space-2);
+	padding: var(--df-space-3) var(--df-space-4);
+	border: 1px solid var(--df-border);
+	border-radius: var(--df-radius);
+	cursor: pointer;
+}
+
+.projectsfile-deal-type input {
+	grid-row: span 2;
+	margin-top: 3px;
+}
+
+.projectsfile-deal-type__name {
+	font-weight: 600;
+}
+
+.projectsfile-deal-type:has(input:checked) {
+	border-color: var(--df-accent);
+	box-shadow: inset 0 0 0 1px var(--df-accent);
+	background: var(--df-accent-soft, var(--df-surface-2));
+}
+
+.projectsfile-deal-type:has(input:focus-visible) {
+	outline: 2px solid var(--df-accent);
+	outline-offset: 2px;
+}
+
+.projectsfile-picker {
+	margin-top: var(--df-space-2);
+	max-width: 520px;
+}
+
+.projectsfile-wrap .projectsfile-picker__filter {
+	width: 100%;
+	margin-bottom: var(--df-space-2);
+}
+
+.projectsfile-picker__list {
+	max-height: 260px;
+	overflow-y: auto;
+	margin: 0;
+	padding: var(--df-space-2) var(--df-space-3);
+	border: 1px solid var(--df-border);
+	border-radius: var(--df-radius);
+	background: var(--df-surface);
+}
+
+.projectsfile-picker__category {
+	margin: var(--df-space-2) 0 2px;
+	font-size: 11.5px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--df-text-muted);
+}
+
+.projectsfile-picker__dish {
+	display: grid;
+	grid-template-columns: auto 1fr auto;
+	align-items: center;
+	gap: var(--df-space-2);
+	min-height: 32px;
+	cursor: pointer;
+}
+
+.projectsfile-picker__dish[hidden] {
+	display: none;
+}
+
+.projectsfile-picker__count {
+	margin: 4px 0 0;
+	font-size: 12.5px;
+}
+
+.projectsfile-inline-choices {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--df-space-2) var(--df-space-4);
+	margin: var(--df-space-2) 0;
+	padding: 0;
+	border: 0;
+}
+
+.projectsfile-inline-choices label {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 32px;
+}
+
+.projectsfile-inline {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--df-space-2);
+}
+
+.projectsfile-inline__qty {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.projectsfile-form-actions {
+	display: flex;
+	gap: var(--df-space-2);
+	margin: var(--df-space-4) 0;
+}
+
+.projectsfile-danger-zone {
+	margin-top: var(--df-space-4);
+}
+
+/* -------------------------------------------------------------------------
+ * Staff access grid
+ * ---------------------------------------------------------------------- */
+
+.projectsfile-access .projectsfile-table th[scope="row"] {
+	min-width: 220px;
+	color: var(--df-text);
+	font-size: 14px;
+	font-weight: 600;
+	letter-spacing: normal;
+	text-transform: none;
+	white-space: normal;
+}
+
+.projectsfile-access .projectsfile-table__meta {
+	display: block;
+	margin-top: 2px;
+	font-weight: 400;
+}
+
+.projectsfile-access__role,
+.projectsfile-access__cell {
+	text-align: center;
+	white-space: nowrap;
+}
+
+.projectsfile-access__cell input[type="checkbox"] {
+	width: 20px;
+	height: 20px;
+	margin: 0;
+}
+
+.projectsfile-access__actions {
+	margin-top: 16px;
+}
+
+/* Keep each row's screen name in view while the roles scroll sideways. */
+.projectsfile-access .projectsfile-table th:first-child {
+	position: sticky;
+	left: 0;
+	z-index: 1;
+	background: var(--df-surface-2);
+}
+
+/* Above the other header cells, which scroll underneath it. */
+.projectsfile-access .projectsfile-table thead th:first-child {
+	z-index: 3;
+}
+
+@media (max-width: 600px) {
+	.projectsfile-access .projectsfile-table th[scope="row"] {
+		min-width: 140px;
+		max-width: 160px;
+	}
+}
